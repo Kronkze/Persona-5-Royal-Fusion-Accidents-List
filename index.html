@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Persona 5 Royal | Fusion Alarm & Velvet Room Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        p5red: '#E60012',
+                        p5darkred: '#8B0000',
+                        p5black: '#0A0A0C',
+                        p5gray: '#161619',
+                        p5yellow: '#FFE600',
+                        p5blue: '#00A2E8',
+                    },
+                    fontFamily: {
+                        display: ['Anton', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    animation: {
+                        'alarm-pulse': 'alarmPulse 2.2s infinite ease-in-out',
+                        'siren-flash': 'sirenFlash 1.5s infinite alternate',
+                    },
+                    keyframes: {
+                        alarmPulse: {
+                            '0%, 100%': { boxShadow: '0 0 15px rgba(230, 0, 18, 0.4)' },
+                            '50%': { boxShadow: '0 0 32px rgba(230, 0, 18, 0.85)' },
+                        },
+                        sirenFlash: {
+                            '0%': { opacity: '0.75' },
+                            '100%': { opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0A0A0C;
+            color: #FFFFFF;
+            background-image: radial-gradient(rgba(230, 0, 18, 0.16) 1.5px, transparent 1.5px);
+            background-size: 22px 22px;
+            overflow-x: hidden;
+        }
+        .p5-card {
+            border: 2px solid #2A2A2E;
+            background: linear-gradient(145deg, #161619 0%, #0D0D10 100%);
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .p5-card:hover {
+            border-color: #E60012;
+            transform: translateY(-2px);
+            box-shadow: 6px 6px 0px #E60012;
+        }
+        .p5-btn-active {
+            background-color: #E60012 !important;
+            color: #FFFFFF !important;
+            border-color: #FFE600 !important;
+            box-shadow: 4px 4px 0px #FFE600;
+        }
+        .alarm-active-bg {
+            background-image: radial-gradient(rgba(255, 230, 0, 0.18) 1.5px, transparent 1.5px),
+                              linear-gradient(180deg, rgba(139, 0, 0, 0.24) 0%, rgba(10, 10, 12, 0.96) 100%);
+            background-size: 20px 20px, 100% 100%;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0A0A0C;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #E60012;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #FFE600;
+        }
+    </style>
+</head>
+<body class="min-h-screen font-sans antialiased selection:bg-p5red selection:text-white">
+
+    <!-- Top Siren / Fusion Alarm Status Bar -->
+    <div id="alarmBanner" class="sticky top-0 z-50 bg-p5red border-b-4 border-p5yellow text-white px-4 py-2.5 shadow-xl transition-colors duration-300">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <span id="badgeAlarm" class="inline-flex items-center justify-center bg-black text-p5yellow font-display tracking-wider px-2.5 py-0.5 text-sm md:text-base uppercase transform -skew-x-12 border border-p5yellow animate-siren-flash">
+                    ⚠ FÜZYON ALARMI
+                </span>
+                <p id="alarmBannerText" class="text-xs sm:text-sm font-bold tracking-wide uppercase">
+                    VELVET ROOM ALARM DURUMU: <span class="text-p5yellow underline">AKTİF</span> — Giyotin, Elektrikli Sandalye ve Darağacı güçlendi!
+                </p>
+            </div>
+            <div class="flex items-center gap-2">
+                <!-- Header Bilingual Switcher -->
+                <div class="inline-flex items-center bg-black border-2 border-p5yellow rounded-lg p-0.5 shadow-md" role="group" aria-label="Language Switcher">
+                    <button onclick="setLanguage('tr')" id="langHeaderTr" class="px-2.5 py-1 text-xs font-black rounded uppercase transition cursor-pointer bg-p5yellow text-black">
+                        TR
+                    </button>
+                    <button onclick="setLanguage('en')" id="langHeaderEn" class="px-2.5 py-1 text-xs font-black rounded uppercase transition cursor-pointer text-white hover:text-p5yellow">
+                        EN
+                    </button>
+                </div>
+
+                <button id="toggleAlarmVisual" onclick="toggleAlarmTheme()" class="bg-black hover:bg-neutral-900 text-p5yellow border border-p5yellow text-xs font-bold px-3 py-1.5 rounded uppercase tracking-wider transition cursor-pointer">
+                    Alarm Efektini Aç/Kapat
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Corner Mini Language Switcher (Bottom Right) -->
+    <div class="fixed bottom-4 right-4 z-50">
+        <button onclick="toggleLanguage()" title="Dili Değiştir / Switch Language" class="group flex items-center gap-2 bg-black/95 hover:bg-p5red text-white border-2 border-p5yellow px-3.5 py-2 rounded-full shadow-[0_0_20px_rgba(230,0,18,0.65)] transition-all duration-200 cursor-pointer transform hover:scale-105">
+            <span class="text-sm">🌐</span>
+            <span id="floatingLangIndicator" class="font-display tracking-wider text-xs sm:text-sm uppercase">
+                <span class="text-p5yellow">TR</span> <span class="text-neutral-500">|</span> <span class="text-neutral-300 group-hover:text-white">EN</span>
+            </span>
+        </button>
+    </div>
+
+    <!-- Hero Header -->
+    <header class="relative max-w-7xl mx-auto pt-8 pb-6 px-4 sm:px-6 lg:px-8">
+        <div class="bg-p5gray border-2 border-p5red p-6 sm:p-8 rounded-xl relative overflow-hidden animate-alarm-pulse">
+            <div class="hidden md:block absolute -right-12 -top-12 w-64 h-64 bg-p5red opacity-20 transform rotate-12 pointer-events-none"></div>
+            
+            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                <div>
+                    <div id="heroTag" class="inline-block bg-white text-black font-black text-xs px-3 py-1 uppercase tracking-widest mb-3 transform -skew-x-12">
+                        PERSONA 5 ROYAL • VELVET ROOM VERİTABANI
+                    </div>
+                    <h1 id="heroTitle" class="font-display text-4xl sm:text-5xl md:text-6xl tracking-wide uppercase text-white leading-none">
+                        FÜZYON ALARMI <span class="text-p5red">MEKANİĞİ</span> & <span class="text-p5yellow">EŞYA REHBERİ</span>
+                    </h1>
+                    <p id="heroSubtitle" class="mt-3 text-neutral-300 text-sm sm:text-base max-w-3xl leading-relaxed">
+                        Velvet Room kırmızıya büründüğünde kurallar değişir! <strong class="text-white">Elektrikli Sandalye (Electric Chair)</strong> eşya yükseltmeleri, <strong class="text-p5yellow">Sarı İsimli Persona</strong> stat makslama taktikleri ve <strong class="text-p5red">Füzyon Kazası</strong> yetenek paketleri tek sayfada.
+                    </p>
+                </div>
+
+                <!-- Quick Stat Pills -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-2.5 shrink-0">
+                    <div class="bg-black/80 border-l-4 border-p5yellow px-4 py-2 rounded-r">
+                        <div id="pill1Label" class="text-[11px] text-neutral-400 uppercase font-bold">Açılış Tarihi</div>
+                        <div id="pill1Val" class="text-sm font-black text-white">21 Haziran (3. Saray Sonrası)</div>
+                    </div>
+                    <div class="bg-black/80 border-l-4 border-p5red px-4 py-2 rounded-r">
+                        <div id="pill2Label" class="text-[11px] text-neutral-400 uppercase font-bold">Altın Kural</div>
+                        <div id="pill2Val" class="text-sm font-black text-p5yellow">Aynı İşlemi Üst Üste Yapma!</div>
+                    </div>
+                    <div class="bg-black/80 border-l-4 border-p5blue px-4 py-2 rounded-r col-span-2 sm:col-span-1">
+                        <div id="pill3Label" class="text-[11px] text-neutral-400 uppercase font-bold">Max Stat Hilesi</div>
+                        <div id="pill3Val" class="text-sm font-black text-white">Sarı Persona + Darağacı = +10 Stat</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Navigation Tabs -->
+        <nav class="mt-6 flex flex-wrap gap-2 sm:gap-3" aria-label="Sections">
+            <button onclick="switchTab('chair')" id="tab-chair" class="tab-btn p5-btn-active bg-p5gray hover:bg-neutral-800 text-white border-2 border-neutral-700 font-bold text-xs sm:text-sm px-4 py-3 rounded-lg uppercase tracking-wider transition cursor-pointer flex items-center gap-2">
+                <span>⚡</span> <span id="tabChairText">Elektrikli Sandalye Tablosu (Tam Liste)</span>
+            </button>
+            <button onclick="switchTab('mechanics')" id="tab-mechanics" class="tab-btn bg-p5gray hover:bg-neutral-800 text-white border-2 border-neutral-700 font-bold text-xs sm:text-sm px-4 py-3 rounded-lg uppercase tracking-wider transition cursor-pointer flex items-center gap-2">
+                <span>🚨</span> <span id="tabMechanicsText">Alarm Kuralları & Tetikleme</span>
+            </button>
+            <button onclick="switchTab('fusions')" id="tab-fusions" class="tab-btn bg-p5gray hover:bg-neutral-800 text-white border-2 border-neutral-700 font-bold text-xs sm:text-sm px-4 py-3 rounded-lg uppercase tracking-wider transition cursor-pointer flex items-center gap-2">
+                <span>🧬</span> <span id="tabFusionsText">Füzyon Kazaları & Darağacı (Stat 99)</span>
+            </button>
+            <button onclick="switchTab('simulator')" id="tab-simulator" class="tab-btn bg-p5gray hover:bg-neutral-800 text-white border-2 border-neutral-700 font-bold text-xs sm:text-sm px-4 py-3 rounded-lg uppercase tracking-wider transition cursor-pointer flex items-center gap-2">
+                <span>🎮</span> <span id="tabSimText">İnteraktif Alarm Simülatörü</span>
+            </button>
+        </nav>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+
+        <!-- ===================================================================== -->
+        <!-- SECTION 1: ELECTRIC CHAIR DATABASE                                    -->
+        <!-- ===================================================================== -->
+        <section id="section-chair" class="space-y-6">
+            <div class="bg-neutral-900/90 border-l-4 border-p5yellow p-4 sm:p-5 rounded-r-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 id="chairCalloutTitle" class="text-lg sm:text-xl font-black text-p5yellow uppercase flex items-center gap-2">
+                        ⚡ Elektrikli Sandalyede (Electric Chair) Alarm Sırasında Ne Değişir?
+                    </h2>
+                    <p id="chairCalloutDesc" class="text-sm text-neutral-300 mt-1 leading-relaxed">
+                        Füzyon Alarmı aktifken bir Persona'yı <strong>Elektrikli Sandalye</strong> ile eşyaya dönüştürdüğünüzde, normalde vereceği eşyanın <strong>çok daha güçlü / geliştirilmiş versiyonunu</strong> alırsınız (Örn: <em>Usumidori → Usumidori R</em> veya <em>Heat Riser Skill Card → Arms Master Skill Card</em>). <span class="text-p5red font-bold">UYARI:</span> Aynı alarm içinde üst üste 2 kez Elektrikli Sandalye kullanırsanız kaza olur, çöp eşya (Model Gun, Black Rock vb.) alırsınız ve alarm biter!
+                    </p>
+                </div>
+                <div class="bg-black border border-neutral-700 px-4 py-2.5 rounded-lg shrink-0 text-center">
+                    <span id="dailyLimitLabel" class="block text-xs text-neutral-400 uppercase">Günlük Sınır</span>
+                    <span id="dailyLimitValue" class="text-sm font-bold text-white">Günde 1 Kez <span class="text-p5yellow">(Alarm Sıfırlar!)</span></span>
+                </div>
+            </div>
+
+            <!-- Search & Category Filter Bar -->
+            <div class="bg-p5gray border border-neutral-800 p-4 rounded-xl space-y-3">
+                <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+                    <div class="relative flex-1">
+                        <input type="text" id="chairSearch" oninput="filterChairTable()" placeholder="Persona, Seviye, Arcana, Eşya veya Skill Card ara (Örn: Yoshitsune, Orichalcum, Arms Master, Satanael, Treasure)..." 
+                            class="w-full bg-black border-2 border-neutral-700 focus:border-p5red text-white placeholder-neutral-500 rounded-lg px-4 py-2.5 text-sm outline-none transition">
+                        <button onclick="resetChairFilters()" id="clearSearchBtn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-xs bg-neutral-800 hover:bg-p5red text-white px-2 py-1 rounded cursor-pointer">
+                            Temizle
+                        </button>
+                    </div>
+
+                    <div class="shrink-0">
+                        <select id="arcanaFilter" onchange="filterChairTable()" aria-label="Arcana Filter"
+                            class="w-full md:w-52 bg-black border-2 border-neutral-700 focus:border-p5yellow text-white rounded-lg px-3 py-2.5 text-sm font-bold outline-none transition cursor-pointer">
+                            <option id="arcanaAllOpt" value="ALL">🔮 Tüm Arcana'lar (24)</option>
+                            <option value="Fool">Fool</option>
+                            <option value="Magician">Magician</option>
+                            <option value="Priestess">Priestess</option>
+                            <option value="Empress">Empress</option>
+                            <option value="Emperor">Emperor</option>
+                            <option value="Hierophant">Hierophant</option>
+                            <option value="Lovers">Lovers</option>
+                            <option value="Chariot">Chariot</option>
+                            <option value="Justice">Justice</option>
+                            <option value="Hermit">Hermit</option>
+                            <option value="Fortune">Fortune</option>
+                            <option value="Strength">Strength</option>
+                            <option value="Hanged Man">Hanged Man</option>
+                            <option value="Death">Death</option>
+                            <option value="Temperance">Temperance</option>
+                            <option value="Devil">Devil</option>
+                            <option value="Tower">Tower</option>
+                            <option value="Star">Star</option>
+                            <option value="Moon">Moon</option>
+                            <option value="Sun">Sun</option>
+                            <option value="Judgement">Judgement</option>
+                            <option value="Faith">Faith</option>
+                            <option value="Councillor">Councillor</option>
+                            <option value="World">World</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="setCategoryFilter('ALL')" data-cat="ALL" id="catBtnALL" class="cat-btn bg-p5red text-white font-bold text-xs px-3 py-2 rounded-lg uppercase cursor-pointer">Tümü</button>
+                        <button onclick="setCategoryFilter('Weapon')" data-cat="Weapon" id="catBtnWeapon" class="cat-btn bg-black hover:bg-neutral-800 text-neutral-300 border border-neutral-700 font-bold text-xs px-3 py-2 rounded-lg uppercase cursor-pointer">⚔️ Silahlar</button>
+                        <button onclick="setCategoryFilter('Armor')" data-cat="Armor" id="catBtnArmor" class="cat-btn bg-black hover:bg-neutral-800 text-neutral-300 border border-neutral-700 font-bold text-xs px-3 py-2 rounded-lg uppercase cursor-pointer">🛡️ Zırhlar</button>
+                        <button onclick="setCategoryFilter('Accessory')" data-cat="Accessory" id="catBtnAccessory" class="cat-btn bg-black hover:bg-neutral-800 text-neutral-300 border border-neutral-700 font-bold text-xs px-3 py-2 rounded-lg uppercase cursor-pointer">💍 Aksesuarlar</button>
+                        <button onclick="setCategoryFilter('Skill Card')" data-cat="Skill Card" id="catBtnSkill" class="cat-btn bg-black hover:bg-neutral-800 text-neutral-300 border border-neutral-700 font-bold text-xs px-3 py-2 rounded-lg uppercase cursor-pointer">🃏 Skill Card</button>
+                        <button onclick="setCategoryFilter('Other')" data-cat="Other" id="catBtnOther" class="cat-btn bg-black hover:bg-neutral-800 text-neutral-300 border border-neutral-700 font-bold text-xs px-3 py-2 rounded-lg uppercase cursor-pointer">🧪 Diğer</button>
+                    </div>
+                    <button onclick="resetChairFilters()" id="resetAllFiltersBtn" class="text-xs text-neutral-400 hover:text-p5yellow underline cursor-pointer">
+                        Tüm Filtreleri Sıfırla
+                    </button>
+                </div>
+            </div>
+
+            <!-- Results Count -->
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-400 px-1">
+                <span id="resultCounter" class="font-bold text-white">Toplam 232 Persona Yüklendi • Gösterilen: 232</span>
+                <span id="yellowHintNote">* <strong class="text-p5yellow">Sarı</strong> ile vurgulanan eşyalar yalnızca Füzyon Alarmı aktifken elde edilebilir.</span>
+            </div>
+
+            <!-- Responsive Table (Desktop) -->
+            <div class="hidden lg:block overflow-x-auto rounded-xl border-2 border-neutral-800 shadow-2xl">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-p5red text-white font-display tracking-wider uppercase text-base">
+                            <th id="thPersona" class="py-3.5 px-4">Persona, Arcana & Seviye</th>
+                            <th id="thType" class="py-3.5 px-4">Tür</th>
+                            <th id="thNormal" class="py-3.5 px-4 bg-black/30">Normal Eşya</th>
+                            <th id="thAlarm" class="py-3.5 px-4 bg-black/50 text-p5yellow">⚡ Füzyon Alarmı Eşyası</th>
+                            <th id="thEffect" class="py-3.5 px-4">Eşya Özelliği & Farkı</th>
+                        </tr>
+                    </thead>
+                    <tbody id="chairTableBody" class="divide-y divide-neutral-800 bg-p5gray text-sm"></tbody>
+                </table>
+            </div>
+
+            <!-- Mobile / Tablet Card Grid -->
+            <div id="chairMobileGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 lg:hidden"></div>
+
+            <!-- Empty Search State -->
+            <div id="emptyChairState" class="hidden text-center py-12 bg-p5gray rounded-xl border border-neutral-800">
+                <p id="emptyStateText" class="text-xl font-bold text-neutral-300">Aramanıza veya seçtiğiniz filtreye uygun Persona bulunamadı.</p>
+                <button onclick="resetChairFilters()" id="emptyStateResetBtn" class="mt-3 bg-p5red text-white font-bold text-xs px-4 py-2 rounded uppercase cursor-pointer">Filtreleri Sıfırla</button>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SECTION 2: ALARM RULES & TRIGGER MECHANICS                            -->
+        <!-- ===================================================================== -->
+        <section id="section-mechanics" class="hidden space-y-6"></section>
+
+        <!-- ===================================================================== -->
+        <!-- SECTION 3: FUSION CHANGES, ACCIDENTS & GALLOWS STAT 99                -->
+        <!-- ===================================================================== -->
+        <section id="section-fusions" class="hidden space-y-6"></section>
+
+        <!-- ===================================================================== -->
+        <!-- SECTION 4: INTERACTIVE VELVET ROOM ALARM SIMULATOR                    -->
+        <!-- ===================================================================== -->
+        <section id="section-simulator" class="hidden space-y-6">
+            <div class="bg-p5gray border-2 border-p5red p-6 rounded-xl">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-neutral-800 pb-4">
+                    <div>
+                        <span id="simBadge" class="bg-p5red text-white text-xs font-black px-2.5 py-0.5 rounded uppercase">PRATİK ARACI</span>
+                        <h2 id="simTitle" class="text-2xl font-display uppercase tracking-wide text-white mt-1">
+                            Velvet Room Alarm Simülatörü
+                        </h2>
+                        <p id="simSubtitle" class="text-xs sm:text-sm text-neutral-300 mt-1">
+                            Alarm sırasında hangi sırayla işlem yaptığınızda kaza olduğunu, ne zaman eşya kazandığınızı ve nasıl +10 stat kasacağınızı canlı olarak deneyin!
+                        </p>
+                    </div>
+                    <button onclick="resetSimulator()" id="simResetBtn" class="bg-p5yellow hover:bg-yellow-300 text-black font-black text-xs px-4 py-2.5 rounded-lg uppercase tracking-wider transition cursor-pointer shrink-0">
+                        🔄 Yeni Alarm Tetikle (Sıfırla)
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 my-5">
+                    <div class="bg-black border border-neutral-800 p-3 rounded-lg">
+                        <div id="simLabel1" class="text-[11px] text-neutral-400 uppercase">Alarm Durumu</div>
+                        <div id="simAlarmState" class="text-base font-black text-p5red animate-pulse">🚨 AKTİF</div>
+                    </div>
+                    <div class="bg-black border border-neutral-800 p-3 rounded-lg">
+                        <div id="simLabel2" class="text-[11px] text-neutral-400 uppercase">Son Yapılan İşlem</div>
+                        <div id="simLastAction" class="text-sm font-bold text-white">Yok (Henüz işlem yapılmadı)</div>
+                    </div>
+                    <div class="bg-black border border-neutral-800 p-3 rounded-lg">
+                        <div id="simLabel3" class="text-[11px] text-neutral-400 uppercase">Eldeki Sarı Persona</div>
+                        <div id="simYellowCount" class="text-base font-black text-p5yellow">0 Adet</div>
+                    </div>
+                    <div class="bg-black border border-neutral-800 p-3 rounded-lg">
+                        <div id="simLabel4" class="text-[11px] text-neutral-400 uppercase">Kazanılan Ödüller</div>
+                        <div id="simRewardsCount" class="text-sm font-bold text-emerald-400">0 Eşya | +0 Stat</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <button onclick="simAction('chair')" id="btnSimChair" class="sim-action-btn bg-neutral-900 hover:bg-neutral-800 border-2 border-neutral-700 hover:border-p5yellow p-4 rounded-xl text-left transition cursor-pointer">
+                        <div id="btnSimChairTitle" class="text-lg font-black text-p5yellow">⚡ Elektrikli Sandalye</div>
+                        <div id="btnSimChairDesc" class="text-xs text-neutral-300 mt-1">Persona'yı nadir eşyaya dönüştür</div>
+                    </button>
+
+                    <button onclick="simAction('fuse_normal')" id="btnSimFuse" class="sim-action-btn bg-neutral-900 hover:bg-neutral-800 border-2 border-neutral-700 hover:border-p5yellow p-4 rounded-xl text-left transition cursor-pointer">
+                        <div id="btnSimFuseTitle" class="text-lg font-black text-white">🧬 Normal Füzyon</div>
+                        <div id="btnSimFuseDesc" class="text-xs text-neutral-300 mt-1">2 normal Persona birleştir (Sarı üretir)</div>
+                    </button>
+
+                    <button onclick="simAction('gallows_yellow')" id="btnSimGallows" class="sim-action-btn bg-neutral-900 hover:bg-neutral-800 border-2 border-neutral-700 hover:border-p5yellow p-4 rounded-xl text-left transition cursor-pointer">
+                        <div id="btnSimGallowsTitle" class="text-lg font-black text-emerald-400">⚖️ Darağacı (Sarı Kurban)</div>
+                        <div id="btnSimGallowsDesc" class="text-xs text-neutral-300 mt-1">Sarı Persona'yı kurban et (+10 Stat)</div>
+                    </button>
+
+                    <button onclick="simAction('fuse_yellow')" id="btnSimFuseYellow" class="sim-action-btn bg-neutral-900 hover:bg-neutral-800 border-2 border-neutral-700 hover:border-p5red p-4 rounded-xl text-left transition cursor-pointer">
+                        <div id="btnSimFuseYellowTitle" class="text-lg font-black text-p5red">☢️ Sarı Persona Füzyonu</div>
+                        <div id="btnSimFuseYellowDesc" class="text-xs text-neutral-300 mt-1">Sarı Persona'yı füzyonda malzeme yap</div>
+                    </button>
+                </div>
+
+                <div class="mt-6">
+                    <div id="simLogHeader" class="text-xs font-bold uppercase text-neutral-400 mb-2">Velvet Room İşlem Kaydı (Justine & Caroline Raporu):</div>
+                    <div id="simLog" class="bg-black border border-neutral-800 rounded-xl p-4 h-56 overflow-y-auto space-y-2 font-mono text-xs"></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-neutral-800 bg-black py-6 px-4 text-center text-xs text-neutral-500">
+        <p id="footerText">Persona 5 Royal (P5R) Füzyon Alarmı & Elektrikli Sandalye Rehberi • Phantom Thieves of Hearts</p>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // =========================================================================
+        // 1. LANGUAGE STATE & BILINGUAL UI DICTIONARY
+        // =========================================================================
+        let currentLang = localStorage.getItem('p5r_lang') || 'tr';
+        let currentCategory = 'ALL';
+        let isAlarmVisualActive = true;
+
+        const i18n = {
+            tr: {
+                badgeAlarm: "⚠ FÜZYON ALARMI",
+                bannerActive: 'VELVET ROOM ALARM DURUMU: <span class="text-p5yellow underline">AKTİF</span> — Giyotin, Elektrikli Sandalye ve Darağacı güçlendi!',
+                bannerNormal: 'VELVET ROOM DURUMU: <span class="text-neutral-200 underline">NORMAL MOD</span> — Alarm efektini tekrar açmak için sağdaki butona basın.',
+                toggleFx: "Alarm Efektini Aç/Kapat",
+                heroTag: "PERSONA 5 ROYAL • VELVET ROOM VERİTABANI",
+                heroTitle: 'FÜZYON ALARMI <span class="text-p5red">MEKANİĞİ</span> & <span class="text-p5yellow">EŞYA REHBERİ</span>',
+                heroSubtitle: 'Velvet Room kırmızıya büründüğünde kurallar değişir! <strong class="text-white">Elektrikli Sandalye (Electric Chair)</strong> eşya yükseltmeleri, <strong class="text-p5yellow">Sarı İsimli Persona</strong> stat makslama taktikleri ve <strong class="text-p5red">Füzyon Kazası</strong> yetenek paketleri tek sayfada.',
+                pill1Label: "Açılış Tarihi",
+                pill1Val: "21 Haziran (3. Saray Sonrası)",
+                pill2Label: "Altın Kural",
+                pill2Val: "Aynı İşlemi Üst Üste Yapma!",
+                pill3Label: "Max Stat Hilesi",
+                pill3Val: "Sarı Persona + Darağacı = +10 Stat",
+                tabChairText: "Elektrikli Sandalye Tablosu (Tam Liste)",
+                tabMechanicsText: "Alarm Kuralları & Tetikleme",
+                tabFusionsText: "Füzyon Kazaları & Darağacı (Stat 99)",
+                tabSimText: "İnteraktif Alarm Simülatörü",
+                chairCalloutTitle: "⚡ Elektrikli Sandalyede (Electric Chair) Alarm Sırasında Ne Değişir?",
+                chairCalloutDesc: 'Füzyon Alarmı aktifken bir Persona\'yı <strong>Elektrikli Sandalye</strong> ile eşyaya dönüştürdüğünüzde, normalde vereceği eşyanın <strong>çok daha güçlü / geliştirilmiş versiyonunu</strong> alırsınız (Örn: <em>Usumidori → Usumidori R</em> veya <em>Heat Riser Skill Card → Arms Master Skill Card</em>). <span class="text-p5red font-bold">UYARI:</span> Aynı alarm içinde üst üste 2 kez Elektrikli Sandalye kullanırsanız kaza olur, çöp eşya (Model Gun, Black Rock vb.) alırsınız ve alarm biter!',
+                dailyLimitLabel: "Günlük Sınır",
+                dailyLimitValue: 'Günde 1 Kez <span class="text-p5yellow">(Alarm Sıfırlar!)</span>',
+                searchPlaceholder: "Persona, Seviye, Arcana, Eşya veya Skill Card ara (Örn: Yoshitsune, Orichalcum, Arms Master, Satanael, Treasure)...",
+                clearBtn: "Temizle",
+                arcanaAllOpt: "🔮 Tüm Arcana'lar (24)",
+                catAll: "Tümü",
+                catWeapon: "⚔️ Silahlar",
+                catArmor: "🛡️ Zırhlar",
+                catAccessory: "💍 Aksesuarlar",
+                catSkill: "🃏 Skill Card",
+                catOther: "🧪 Diğer",
+                resetAllFilters: "Tüm Filtreleri Sıfırla",
+                counterText: (total, shown) => `Toplam ${total} Persona Yüklendi • Gösterilen: ${shown}`,
+                yellowHintNote: '* <strong class="text-p5yellow">Sarı</strong> ile vurgulanan eşyalar yalnızca Füzyon Alarmı aktifken elde edilebilir.',
+                thPersona: "Persona, Arcana & Seviye",
+                thType: "Tür",
+                thNormal: "Normal Eşya",
+                thAlarm: "⚡ Füzyon Alarmı Eşyası",
+                thEffect: "Eşya Özelliği & Farkı",
+                mobileNormal: "Normal",
+                mobileAlarm: "⚡ Alarm",
+                emptyStateText: "Aramanıza veya seçtiğiniz filtreye uygun Persona bulunamadı.",
+                emptyStateResetBtn: "Filtreleri Sıfırla",
+                catNames: {
+                    "Weapon": "Silah",
+                    "Armor": "Zırh",
+                    "Accessory": "Aksesuar",
+                    "Skill Card": "Skill Card",
+                    "Other": "Diğer"
+                },
+                footerText: "Persona 5 Royal (P5R) Füzyon Alarmı & Elektrikli Sandalye Rehberi • Phantom Thieves of Hearts",
+                mechanicsHTML: `
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="p5-card p-6 rounded-xl space-y-4">
+                            <div class="inline-block bg-p5red text-white font-display text-lg px-3 py-0.5 uppercase tracking-wide transform -skew-x-12">
+                                1. Ne Zaman Açılır ve Nasıl Tetiklenir?
+                            </div>
+                            <ul class="space-y-3 text-sm text-neutral-200 leading-relaxed">
+                                <li class="flex items-start gap-2.5">
+                                    <span class="text-p5yellow font-bold mt-0.5">▶</span>
+                                    <div>
+                                        <strong class="text-white">Açılış Şartı:</strong> 3. Saray (<em>Madarame's Palace</em>) tamamlandıktan sonra, <strong>21 Haziran</strong> tarihinde Mementos'a girdiğinizde Justine ve Caroline Füzyon Alarmı mekaniğini otomatik olarak tanıtır.
+                                    </div>
+                                </li>
+                                <li class="flex items-start gap-2.5">
+                                    <span class="text-p5yellow font-bold mt-0.5">▶</span>
+                                    <div>
+                                        <strong class="text-white">Savaşlarla Tetikleme:</strong> Palace veya Mementos'ta gölgeleri (Shadows) yendikçe arka planda gizli bir <em>Alarm Sayacı</em> dolar. Sayaç dolduğunda ekranın sol üstünde kırmızı siren belirir ve Velvet Room kapısı kırmızı yanar.
+                                    </div>
+                                </li>
+                                <li class="flex items-start gap-2.5">
+                                    <span class="text-p5yellow font-bold mt-0.5">▶</span>
+                                    <div>
+                                        <strong class="text-white">Ryuji Instakill (Chariot Rank 7) Taktiği:</strong> Mementos'ta zayıf yeşil gölgelere arabayla (Mona) çarparak Ryuji'nin <em>Instakill</em> yeteneğiyle saniyeler içinde onlarca gölge yenebilir ve 1-2 dakikada kesin alarm tetikleyebilirsiniz!
+                                    </div>
+                                </li>
+                                <li class="flex items-start gap-2.5">
+                                    <span class="text-p5yellow font-bold mt-0.5">▶</span>
+                                    <div>
+                                        <strong class="text-white">Chihaya Mifune (Fortune Rank 8) Hilesi:</strong> Falcı Chihaya'dan <strong>"Celestial Reading"</strong> falı baktırdığınız gün boyunca Metaverse'de Füzyon Alarmı tetiklenme ihtimali devasa oranda artar; tek günde <em>sınırsız</em> alarm açabilirsiniz.
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="p5-card p-6 rounded-xl space-y-4">
+                            <div class="inline-block bg-p5yellow text-black font-display text-lg px-3 py-0.5 uppercase tracking-wide transform -skew-x-12">
+                                2. Altın Kural: Kaza Yapmadan Maksimum Verim
+                            </div>
+                            <p class="text-sm text-neutral-300 leading-relaxed">
+                                Bir Füzyon Alarmı sırasında Velvet Room'daki 4 işlemin her biri (<strong class="text-white">Normal Füzyon, Grup Füzyonu, Elektrikli Sandalye, Darağacı</strong>) yalnızca <strong class="text-p5yellow">1 kez güvenli</strong> yapılabilir. Aynı işlemi üst üste 2. kez yaparsanız ikizler kontrolü kaybeder ve <strong>Füzyon Kazası (Fusion Accident)</strong> yaşanır!
+                            </p>
+                            
+                            <div class="bg-black/80 border border-neutral-700 p-4 rounded-lg space-y-2.5">
+                                <div class="text-xs font-black uppercase text-p5red tracking-wider">🏆 En Verimli Velvet Room Döngüsü (Tek Alarmda)</div>
+                                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 text-xs font-bold">
+                                    <div class="flex-1 bg-neutral-900 border border-p5yellow/50 p-2.5 rounded text-center">
+                                        <span class="text-p5yellow block">ADIM 1</span>
+                                        Elektrikli Sandalye ile Nadir Eşya/Kart Al
+                                    </div>
+                                    <span class="text-center text-p5red font-black">➔</span>
+                                    <div class="flex-1 bg-neutral-900 border border-p5yellow/50 p-2.5 rounded text-center">
+                                        <span class="text-p5yellow block">ADIM 2</span>
+                                        Normal Füzyon Yap (Sarı Persona Üret)
+                                    </div>
+                                    <span class="text-center text-p5red font-black">➔</span>
+                                    <div class="flex-1 bg-neutral-900 border border-p5yellow/50 p-2.5 rounded text-center">
+                                        <span class="text-p5yellow block">ADIM 3</span>
+                                        Darağacında Sarı Persona'yı Kurban Et (+10 Stat!)
+                                    </div>
+                                </div>
+                                <p class="text-[11px] text-neutral-400 pt-1">
+                                    * Not: Velvet Room içinde kaldığınız sürece alarm kendiliğinden bitmez, dışarı çıktığınızda (veya kaza yaptığınızda) biter. Dışarı çıkıp Mementos'ta 3-4 gölge ezerek yeni alarm açabilirsiniz.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-p5gray border-t-4 border-p5red p-5 rounded-b-xl">
+                            <h3 class="font-bold text-white text-base mb-2">🔄 Günlük Limit Sıfırlanması</h3>
+                            <p class="text-xs text-neutral-300 leading-relaxed">
+                                Normal şartlarda Elektrikli Sandalye ve Darağacı (Gallows) günde 1 kez kullanılabilir. Ancak <strong>Füzyon Alarmı tetiklediğiniz an günlük kilit sıfırlanır!</strong> Aynı gün içinde defalarca eşya üretebilir ve Persona güçlendirebilirsiniz.
+                            </p>
+                        </div>
+                        <div class="bg-p5gray border-t-4 border-p5yellow p-5 rounded-b-xl">
+                            <h3 class="font-bold text-white text-base mb-2">✨ Otomatik Yetenek Mutasyonu</h3>
+                            <p class="text-xs text-neutral-300 leading-relaxed">
+                                Alarm sırasında füzyonlanan Persona'ların yetenekleri yüksek ihtimalle bir üst seviyeye mutasyona uğrar (Örn: <em>Agidyne → Maragidyne</em> veya <em>Dodge Phys → Evade Phys</em>) ya da nadir pasif yetenekler kazanır.
+                            </p>
+                        </div>
+                        <div class="bg-p5gray border-t-4 border-p5blue p-5 rounded-b-xl">
+                            <h3 class="font-bold text-white text-base mb-2">⚠️ Compendium Kayıt Uyarısı</h3>
+                            <p class="text-xs text-neutral-300 leading-relaxed">
+                                Alarm sırasında ürettiğiniz <strong>Sarı İsimli Persona'yı</strong> Compendium'a kaydedip geri çağırırsanız sarı özelliği kaybolur ve normal Persona'ya döner. Sarı Persona'yı hemen Darağacı veya kaza füzyonu için kullanmalısınız.
+                            </p>
+                        </div>
+                    </div>
+                `,
+                fusionsHTML: `
+                    <div class="bg-gradient-to-r from-p5gray via-neutral-900 to-p5gray border-2 border-p5yellow p-6 rounded-xl">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-neutral-800 pb-4">
+                            <div>
+                                <span class="bg-p5yellow text-black font-black text-xs px-2.5 py-0.5 rounded uppercase">ENDGAME SIRRI</span>
+                                <h2 class="text-2xl font-display tracking-wide text-white mt-1 uppercase">
+                                    Darağacı (Gallows) ile Tüm Statları <span class="text-p5yellow">99</span> Yapma Yöntemi
+                                </h2>
+                            </div>
+                            <div class="text-xs bg-black px-3 py-2 rounded border border-neutral-700 text-neutral-300">
+                                Gereksinim: <strong>Strength Confidant Rank 1+</strong> (Darağacı açık olmalı)
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4 text-sm text-neutral-200">
+                            <div class="space-y-2">
+                                <h3 class="font-bold text-p5yellow">Mekanik Nasıl Çalışır?</h3>
+                                <p class="leading-relaxed text-neutral-300">
+                                    Normalde Darağacı'nda bir Persona kurban ettiğinizde hedef Persona EXP kazanır ve seviye atlar. Ancak Füzyon Alarmı sırasında üretilmiş <strong>Sarı İsimli (Yellow-Named)</strong> bir Persona'yı kurban ederseniz:
+                                </p>
+                                <ul class="list-disc list-inside space-y-1 text-neutral-200 font-medium">
+                                    <li>Hedef Persona <span class="text-p5red font-bold">0 EXP</span> kazanır (Seviye atlamaz).</li>
+                                    <li>Bunun yerine St, Ma, En, Ag, Lu statlarına rastgele dağıtılan <span class="text-p5yellow font-bold">+10 Bonus Stat Puanı</span> eklenir!</li>
+                                    <li>Persona'nız <strong>Level 99 olsa bile</strong> bu işlem çalışır; başlangıç Persona'sı Arsene veya Pixie'yi bile tüm statları 99 yapabilirsiniz.</li>
+                                </ul>
+                            </div>
+                            <div class="bg-black/70 p-4 rounded-lg border border-neutral-800 space-y-2">
+                                <h3 class="font-bold text-white text-xs uppercase tracking-wider text-p5red">Adım Adım 99 Stat Kasma Döngüsü:</h3>
+                                <ol class="list-decimal list-inside space-y-1.5 text-xs text-neutral-300">
+                                    <li>Chihaya'dan <strong>Celestial Reading</strong> falı baktırıp Mementos'a girin.</li>
+                                    <li>Ryuji Instakill ile alarm tetikleyin ve Velvet Room'a girin.</li>
+                                    <li>Herhangi iki düşük seviye Persona'yı birleştirin (Çıkan Persona <strong>Sarı İsimli</strong> olacaktır).</li>
+                                    <li><strong>Strengthen Persona (Darağacı)</strong> menüsünden ana Persona'nızı seçin ve az önce ürettiğiniz <strong>Sarı Persona'yı</strong> kurban edin (+10 Stat eklendi!).</li>
+                                    <li>Velvet Room'dan çıkıp Mementos'ta 2-3 gölge ezerek yeni alarm açın ve statlar 99 olana kadar tekrarlayın!</li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p5-card p-6 rounded-xl space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-2xl font-display uppercase tracking-wide text-white">
+                                💥 Füzyon Kazaları (Fusion Accidents) & Özel Yetenek Paketleri
+                            </h2>
+                            <span class="text-xs bg-p5red text-white font-bold px-3 py-1 rounded-full">Persona 5 Royal'e Özel</span>
+                        </div>
+                        <p class="text-sm text-neutral-300 leading-relaxed">
+                            Eski oyunların aksine Persona 5 Royal'de alarm sırasındaki füzyon kazaları çöp Persona vermez! Kaza tetiklendiğinde (örneğin <strong>Sarı İsimli bir Persona'yı füzyon malzemesi yaptığınızda</strong>), ortaya çıkan Persona belirli bir temaya sahip <strong>8 özel yetenekten oluşan hazır bir paketle</strong> doğar. Bu sayede nadir yetenekleri (Auto-Mataru, Repel/Drain pasifleri, Charge/Concentrate vb.) kolayca miras alabilirsiniz.
+                        </p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
+                            <div class="bg-black/80 border border-neutral-800 p-4 rounded-lg">
+                                <div class="text-p5yellow font-bold text-sm mb-1">🛡️ Tam Destek / Auto-Buff Paketi</div>
+                                <p class="text-xs text-neutral-400 mb-2">Savaş başında tüm takıma otomatik güçlendirme veren "Starter" Persona yapmak için idealdir.</p>
+                                <div class="flex flex-wrap gap-1 text-[11px] font-mono">
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Auto-Mataru</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Auto-Maraku</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Auto-Masuku</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Thermopylae</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Spell Master</span>
+                                </div>
+                            </div>
+
+                            <div class="bg-black/80 border border-neutral-800 p-4 rounded-lg">
+                                <div class="text-p5red font-bold text-sm mb-1">🔥 Tüm Elementler (All-Elemental) Paketi</div>
+                                <p class="text-xs text-neutral-400 mb-2">Tüm düşman zayıflıklarını vurabilen ağır alan (AoE) büyülerini tek seferde toplar.</p>
+                                <div class="flex flex-wrap gap-1 text-[11px] font-mono">
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Maragidyne</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Mabufudyne</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Maziodyne</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Magarudyne</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Mapsiodyne</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Mafreidyne</span>
+                                </div>
+                            </div>
+
+                            <div class="bg-black/80 border border-neutral-800 p-4 rounded-lg">
+                                <div class="text-p5blue font-bold text-sm mb-1">🌀 Savunma & Yansıtma (Repel/Drain) Paketi</div>
+                                <p class="text-xs text-neutral-400 mb-2">Persona zayıflıklarını kapatmak için en üst düzey bağışıklık ve kaçınma pasifleri verir.</p>
+                                <div class="flex flex-wrap gap-1 text-[11px] font-mono">
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Repel Phys</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Drain Fire</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Null Ice</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Ali Dance</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Firm Stance</span>
+                                </div>
+                            </div>
+
+                            <div class="bg-black/80 border border-neutral-800 p-4 rounded-lg">
+                                <div class="text-emerald-400 font-bold text-sm mb-1">💚 Tam İyileştirme / Healer Paketi</div>
+                                <p class="text-xs text-neutral-400 mb-2">Boss savaşları için en güçlü can yenileme, diriltme ve durum temizleme büyülerini içerir.</p>
+                                <div class="flex flex-wrap gap-1 text-[11px] font-mono">
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Salvation</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Samarecarm</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Amrita Shower</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Insta-Heal</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Enduring Soul</span>
+                                </div>
+                            </div>
+
+                            <div class="bg-black/80 border border-neutral-800 p-4 rounded-lg">
+                                <div class="text-purple-400 font-bold text-sm mb-1">☠️ Ailment & Technical Kombo Paketi</div>
+                                <p class="text-xs text-neutral-400 mb-2">Düşmanları uyutup/etkisizleştirip Technical hasar komboları yapmak için tasarlanmıştır.</p>
+                                <div class="flex flex-wrap gap-1 text-[11px] font-mono">
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Lullaby</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Brain Jack</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Ailment Boost</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Ambient Aid</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Megidolaon</span>
+                                </div>
+                            </div>
+
+                            <div class="bg-black/80 border border-neutral-800 p-4 rounded-lg">
+                                <div class="text-orange-400 font-bold text-sm mb-1">⚔️ Fiziksel & Kritik Hasar Paketi</div>
+                                <p class="text-xs text-neutral-400 mb-2">Yüksek kritik oranlı devasa fiziksel saldırılar ve HP maliyeti düşürücü pasifler içerir.</p>
+                                <div class="flex flex-wrap gap-1 text-[11px] font-mono">
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">God's Hand</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Brave Blade</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Apt Pupil</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Arms Master</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Charge</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                simBadge: "PRATİK ARACI",
+                simTitle: "Velvet Room Alarm Simülatörü",
+                simSubtitle: "Alarm sırasında hangi sırayla işlem yaptığınızda kaza olduğunu, ne zaman eşya kazandığınızı ve nasıl +10 stat kasacağınızı canlı olarak deneyin!",
+                simResetBtn: "🔄 Yeni Alarm Tetikle (Sıfırla)",
+                simLabel1: "Alarm Durumu",
+                simLabel2: "Son Yapılan İşlem",
+                simLabel3: "Eldeki Sarı Persona",
+                simLabel4: "Kazanılan Ödüller",
+                simActive: "🚨 AKTİF",
+                simEnded: "⛔ SONA ERDİ (Kaza)",
+                simNoneAction: "Yok (Henüz işlem yapılmadı)",
+                simCountUnit: (n) => `${n} Adet`,
+                simRewardFormat: (items, stats) => `${items} Eşya | +${stats} Stat`,
+                btnSimChairTitle: "⚡ Elektrikli Sandalye",
+                btnSimChairDesc: "Persona'yı nadir eşyaya dönüştür",
+                btnSimFuseTitle: "🧬 Normal Füzyon",
+                btnSimFuseDesc: "2 normal Persona birleştir (Sarı üretir)",
+                btnSimGallowsTitle: "⚖️ Darağacı (Sarı Kurban)",
+                btnSimGallowsDesc: "Sarı Persona'yı kurban et (+10 Stat)",
+                btnSimFuseYellowTitle: "☢️ Sarı Persona Füzyonu",
+                btnSimFuseYellowDesc: "Sarı Persona'yı füzyonda malzeme yap",
+                simLogHeader: "Velvet Room İşlem Kaydı (Justine & Caroline Raporu):",
+                simInitLog: "[SİSTEM] Velvet Room kırmızı alarm modunda! Test etmek için yukarıdan bir işlem seçin.",
+                simActionNames: {
+                    chair: "Elektrikli Sandalye",
+                    fuse: "Normal Füzyon",
+                    gallows: "Darağacı (Gallows)",
+                    accident: "Kaza Füzyonu"
+                },
+                simMessages: {
+                    needTrigger: "[UYARI] Alarm sona erdi! Devam etmek için 'Yeni Alarm Tetikle' butonuna basın.",
+                    chairSuccess: "[BAŞARILI] Elektrikli Sandalye çalıştı! Yükseltilmiş nadir eşya kazandınız (Örn: Paradise Lost R / Arms Master).",
+                    chairAccident: "[KAZA!] Elektrikli Sandalyeyi aynı alarmda 2. kez kullandınız! Testere kırıldı, çöp eşya (Model Gun) aldınız ve ALARM SONA ERDİ!",
+                    fuseSuccess: "[BAŞARILI] Normal füzyon tamamlandı! Ortaya çıkan Persona SARI İSİMLİ olarak üretildi ve yetenekleri mutasyona uğradı.",
+                    fuseAccident: "[KAZA!] Normal füzyonu 2. kez üst üste yaptınız! Füzyon kazası yaşandı, özel yetenek paketli bir Persona oluştu ve ALARM SONA ERDİ!",
+                    gallowsNoYellow: "[HATA] Elinizde kurban edecek Sarı İsimli Persona yok! Önce 'Normal Füzyon' yaparak Sarı Persona üretin.",
+                    gallowsSuccess: "[MÜKEMMEL!] Sarı Persona Darağacında kurban edildi! 0 EXP alındı ancak +10 BONUS STAT kazanıldı!",
+                    gallowsAccident: "[KAZA!] Darağacını aynı alarmda 2. kez kullandınız! İşlem kontrolden çıktı, düşük stat artışı oldu ve ALARM SONA ERDİ!",
+                    fuseYellowNoYellow: "[HATA] Elinizde Sarı İsimli Persona yok! Önce Normal Füzyon yapın.",
+                    fuseYellowAccident: "[KAZA TETİKLENDİ!] Sarı Persona'yı füzyonda malzeme yaptığınız için garantili Füzyon Kazası oluştu! 8 özel yetenekli Persona kazandınız ve ALARM SONA ERDİ!"
+                }
+            },
+            en: {
+                badgeAlarm: "⚠ FUSION ALARM",
+                bannerActive: 'VELVET ROOM ALARM STATUS: <span class="text-p5yellow underline">ACTIVE</span> — Guillotine, Electric Chair & Gallows empowered!',
+                bannerNormal: 'VELVET ROOM STATUS: <span class="text-neutral-200 underline">NORMAL MODE</span> — Click the button on the right to re-enable Alarm FX.',
+                toggleFx: "Toggle Alarm FX",
+                heroTag: "PERSONA 5 ROYAL • VELVET ROOM DATABASE",
+                heroTitle: 'FUSION ALARM <span class="text-p5red">MECHANICS</span> & <span class="text-p5yellow">ITEMIZATION GUIDE</span>',
+                heroSubtitle: 'When the Velvet Room turns crimson, the rules change! Explore <strong class="text-white">Electric Chair (Itemization)</strong> upgrades, <strong class="text-p5yellow">Yellow-Named Persona</strong> stat-maxing tactics, and <strong class="text-p5red">Fusion Accident</strong> skill sets all in one place.',
+                pill1Label: "Unlock Date",
+                pill1Val: "June 21 (After 3rd Palace)",
+                pill2Label: "Golden Rule",
+                pill2Val: "Never Repeat the Same Method!",
+                pill3Label: "Max Stat Trick",
+                pill3Val: "Yellow Persona + Gallows = +10 Stats",
+                tabChairText: "Electric Chair Table (Full Compendium)",
+                tabMechanicsText: "Alarm Rules & Triggering",
+                tabFusionsText: "Fusion Accidents & Gallows (99 Stats)",
+                tabSimText: "Interactive Alarm Simulator",
+                chairCalloutTitle: "⚡ What Changes in the Electric Chair During a Fusion Alarm?",
+                chairCalloutDesc: 'Itemizing a Persona in the <strong>Electric Chair</strong> while a Fusion Alarm is active yields a <strong>far stronger, upgraded version</strong> of its normal item (e.g., <em>Usumidori → Usumidori R</em> or <em>Heat Riser Skill Card → Arms Master Skill Card</em>). <span class="text-p5red font-bold">WARNING:</span> Using the Electric Chair twice in a row during the same alarm triggers an accident, yielding junk items (Model Gun, Black Rock, etc.) and ending the alarm!',
+                dailyLimitLabel: "Daily Limit",
+                dailyLimitValue: 'Once Per Day <span class="text-p5yellow">(Reset by Alarm!)</span>',
+                searchPlaceholder: "Search Persona, Level, Arcana, Item, or Skill Card (e.g., Yoshitsune, Orichalcum, Arms Master, Satanael, Treasure)...",
+                clearBtn: "Clear",
+                arcanaAllOpt: "🔮 All Arcanas (24)",
+                catAll: "All",
+                catWeapon: "⚔️ Weapons",
+                catArmor: "🛡️ Armor",
+                catAccessory: "💍 Accessories",
+                catSkill: "🃏 Skill Cards",
+                catOther: "🧪 Other",
+                resetAllFilters: "Reset All Filters",
+                counterText: (total, shown) => `Loaded ${total} Personas • Showing: ${shown}`,
+                yellowHintNote: '* <strong class="text-p5yellow">Yellow-highlighted</strong> items can only be obtained during a Fusion Alarm.',
+                thPersona: "Persona, Arcana & Lvl",
+                thType: "Type",
+                thNormal: "Normal Itemization",
+                thAlarm: "⚡ Fusion Alarm Item",
+                thEffect: "Item Stats & Comparison",
+                mobileNormal: "Normal",
+                mobileAlarm: "⚡ Alarm",
+                emptyStateText: "No Personas matched your search or filter criteria.",
+                emptyStateResetBtn: "Reset Filters",
+                catNames: {
+                    "Weapon": "Weapon",
+                    "Armor": "Armor",
+                    "Accessory": "Accessory",
+                    "Skill Card": "Skill Card",
+                    "Other": "Other"
+                },
+                footerText: "Persona 5 Royal (P5R) Fusion Alarm & Electric Chair Itemization Database • Phantom Thieves of Hearts",
+                mechanicsHTML: `
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="p5-card p-6 rounded-xl space-y-4">
+                            <div class="inline-block bg-p5red text-white font-display text-lg px-3 py-0.5 uppercase tracking-wide transform -skew-x-12">
+                                1. Unlock Conditions & How to Trigger
+                            </div>
+                            <ul class="space-y-3 text-sm text-neutral-200 leading-relaxed">
+                                <li class="flex items-start gap-2.5">
+                                    <span class="text-p5yellow font-bold mt-0.5">▶</span>
+                                    <div>
+                                        <strong class="text-white">Unlock Requirement:</strong> After clearing the 3rd Palace (<em>Madarame's Palace / Museum of Vanity</em>), Justine and Caroline automatically introduce the Fusion Alarm mechanic when you enter Mementos on <strong>June 21</strong>.
+                                    </div>
+                                </li>
+                                <li class="flex items-start gap-2.5">
+                                    <span class="text-p5yellow font-bold mt-0.5">▶</span>
+                                    <div>
+                                        <strong class="text-white">Triggering via Combat:</strong> Defeating Shadows in Palaces or Mementos fills a hidden <em>Alarm Gauge</em>. Once full, a red siren icon appears in the top-left corner of your screen and the Velvet Room door glows crimson.
+                                    </div>
+                                </li>
+                                <li class="flex items-start gap-2.5">
+                                    <span class="text-p5yellow font-bold mt-0.5">▶</span>
+                                    <div>
+                                        <strong class="text-white">Ryuji Instakill (Chariot Rank 7) Method:</strong> Drive through weak green Shadows in Mementos using Ryuji's <em>Instakill</em> ability to defeat dozens of enemies in seconds and guarantee a Fusion Alarm in 1–2 minutes!
+                                    </div>
+                                </li>
+                                <li class="flex items-start gap-2.5">
+                                    <span class="text-p5yellow font-bold mt-0.5">▶</span>
+                                    <div>
+                                        <strong class="text-white">Chihaya Mifune (Fortune Rank 8) Exploit:</strong> Requesting Chihaya's <strong>"Celestial Reading"</strong> dramatically boosts the Fusion Alarm trigger rate in the Metaverse for the entire day, letting you trigger <em>unlimited alarms in a single day</em>.
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="p5-card p-6 rounded-xl space-y-4">
+                            <div class="inline-block bg-p5yellow text-black font-display text-lg px-3 py-0.5 uppercase tracking-wide transform -skew-x-12">
+                                2. Golden Rule: Maximum Value Without Accidents
+                            </div>
+                            <p class="text-sm text-neutral-300 leading-relaxed">
+                                During a Fusion Alarm, each of the 4 Velvet Room execution methods (<strong class="text-white">Dyad Guillotine, Group Guillotine, Electric Chair, Gallows</strong>) can only be performed <strong class="text-p5yellow">safely once</strong>. Using the exact same method twice in a row causes the twins to lose control, triggering a <strong>Fusion Accident</strong>!
+                            </p>
+                            
+                            <div class="bg-black/80 border border-neutral-700 p-4 rounded-lg space-y-2.5">
+                                <div class="text-xs font-black uppercase text-p5red tracking-wider">🏆 Optimal Velvet Room Execution Cycle (Per Alarm)</div>
+                                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 text-xs font-bold">
+                                    <div class="flex-1 bg-neutral-900 border border-p5yellow/50 p-2.5 rounded text-center">
+                                        <span class="text-p5yellow block">STEP 1</span>
+                                        Itemize via Electric Chair for Rare Gear/Cards
+                                    </div>
+                                    <span class="text-center text-p5red font-black">➔</span>
+                                    <div class="flex-1 bg-neutral-900 border border-p5yellow/50 p-2.5 rounded text-center">
+                                        <span class="text-p5yellow block">STEP 2</span>
+                                        Perform Normal Fusion (Create Yellow Persona)
+                                    </div>
+                                    <span class="text-center text-p5red font-black">➔</span>
+                                    <div class="flex-1 bg-neutral-900 border border-p5yellow/50 p-2.5 rounded text-center">
+                                        <span class="text-p5yellow block">STEP 3</span>
+                                        Sacrifice Yellow Persona in Gallows (+10 Stats!)
+                                    </div>
+                                </div>
+                                <p class="text-[11px] text-neutral-400 pt-1">
+                                    * Note: An alarm does not expire on its own inside the Velvet Room; it remains active until you exit the Velvet Room (or trigger an accident). Step outside, win 3–4 quick Mementos fights, and trigger a fresh alarm!
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-p5gray border-t-4 border-p5red p-5 rounded-b-xl">
+                            <h3 class="font-bold text-white text-base mb-2">🔄 Daily Limit Bypass</h3>
+                            <p class="text-xs text-neutral-300 leading-relaxed">
+                                Normally, the Electric Chair and Gallows are restricted to once per day per Persona. However, <strong>triggering a Fusion Alarm completely resets those daily locks!</strong> You can itemize and strengthen Personas repeatedly on the same calendar day.
+                            </p>
+                        </div>
+                        <div class="bg-p5gray border-t-4 border-p5yellow p-5 rounded-b-xl">
+                            <h3 class="font-bold text-white text-base mb-2">✨ Automatic Skill Mutation</h3>
+                            <p class="text-xs text-neutral-300 leading-relaxed">
+                                Personas fused during an active alarm have a high chance of mutating inherited skills into stronger tiers (e.g., <em>Agidyne → Maragidyne</em> or <em>Dodge Phys → Evade Phys</em>), or unlocking rare passive skills early.
+                            </p>
+                        </div>
+                        <div class="bg-p5gray border-t-4 border-p5blue p-5 rounded-b-xl">
+                            <h3 class="font-bold text-white text-base mb-2">⚠️ Compendium Registration Warning</h3>
+                            <p class="text-xs text-neutral-300 leading-relaxed">
+                                If you register a Yellow-Named Persona (fused during an alarm) into the Compendium and re-summon it, <strong>it loses its yellow status</strong> and reverts to a standard Persona. Always use yellow Personas immediately for Gallows or fusion accidents.
+                            </p>
+                        </div>
+                    </div>
+                `,
+                fusionsHTML: `
+                    <div class="bg-gradient-to-r from-p5gray via-neutral-900 to-p5gray border-2 border-p5yellow p-6 rounded-xl">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-neutral-800 pb-4">
+                            <div>
+                                <span class="bg-p5yellow text-black font-black text-xs px-2.5 py-0.5 rounded uppercase">ENDGAME SECRET</span>
+                                <h2 class="text-2xl font-display tracking-wide text-white mt-1 uppercase">
+                                    How to Max All Stats to <span class="text-p5yellow">99</span> via Gallows
+                                </h2>
+                            </div>
+                            <div class="text-xs bg-black px-3 py-2 rounded border border-neutral-700 text-neutral-300">
+                                Requirement: <strong>Strength Confidant Rank 1+</strong> (Gallows unlocked)
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4 text-sm text-neutral-200">
+                            <div class="space-y-2">
+                                <h3 class="font-bold text-p5yellow">How It Works</h3>
+                                <p class="leading-relaxed text-neutral-300">
+                                    Normally, sacrificing a Persona in the Gallows grants EXP and levels up your target Persona. However, if you sacrifice a <strong>Yellow-Named Persona</strong> created during a Fusion Alarm:
+                                </p>
+                                <ul class="list-disc list-inside space-y-1 text-neutral-200 font-medium">
+                                    <li>It grants <span class="text-p5red font-bold">0 EXP</span> (the target Persona does not gain levels).</li>
+                                    <li>Instead, it adds <span class="text-p5yellow font-bold">+10 Bonus Stat Points</span> distributed randomly across St, Ma, En, Ag, and Lu!</li>
+                                    <li>It works <strong>even if your Persona is already Level 99</strong>—allowing you to max out starter Personas like Arsene or Pixie to 99 in every stat.</li>
+                                </ul>
+                            </div>
+                            <div class="bg-black/70 p-4 rounded-lg border border-neutral-800 space-y-2">
+                                <h3 class="font-bold text-white text-xs uppercase tracking-wider text-p5red">Step-by-Step 99 Stat Farming Loop:</h3>
+                                <ol class="list-decimal list-inside space-y-1.5 text-xs text-neutral-300">
+                                    <li>Get a <strong>Celestial Reading</strong> from Chihaya and enter Mementos.</li>
+                                    <li>Use Ryuji's Instakill to trigger a Fusion Alarm and enter the Velvet Room.</li>
+                                    <li>Fuse any two low-level Personas together (this produces a <strong>Yellow-Named Persona</strong>).</li>
+                                    <li>Open <strong>Strengthen Persona (Gallows)</strong>, select your main Persona, and sacrifice the <strong>Yellow Persona</strong> (+10 Stats gained!).</li>
+                                    <li>Leave the Velvet Room, Instakill 2–3 Shadows in Mementos to trigger the next alarm, and repeat until all stats hit 99!</li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p5-card p-6 rounded-xl space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-2xl font-display uppercase tracking-wide text-white">
+                                💥 Fusion Accidents & Curated Skill Sets
+                            </h2>
+                            <span class="text-xs bg-p5red text-white font-bold px-3 py-1 rounded-full">Persona 5 Royal Exclusive</span>
+                        </div>
+                        <p class="text-sm text-neutral-300 leading-relaxed">
+                            Unlike previous Persona games, Fusion Accidents during a Persona 5 Royal alarm do not produce useless Personas! When an accident occurs (such as <strong>using a Yellow-Named Persona as fusion material</strong>), the resulting Persona inherits a curated <strong>8-skill loadout</strong> tailored to a specific combat archetype. This is one of the fastest ways to pass rare skills (Auto-Mataru, Repel/Drain passives, Charge/Concentrate, etc.) onto your endgame builds.
+                        </p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
+                            <div class="bg-black/80 border border-neutral-800 p-4 rounded-lg">
+                                <div class="text-p5yellow font-bold text-sm mb-1">🛡️ Full Support / Auto-Buff Set</div>
+                                <p class="text-xs text-neutral-400 mb-2">Ideal for building a dedicated "Starter" Persona that buffs the entire party at battle start.</p>
+                                <div class="flex flex-wrap gap-1 text-[11px] font-mono">
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Auto-Mataru</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Auto-Maraku</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Auto-Masuku</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Thermopylae</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Spell Master</span>
+                                </div>
+                            </div>
+
+                            <div class="bg-black/80 border border-neutral-800 p-4 rounded-lg">
+                                <div class="text-p5red font-bold text-sm mb-1">🔥 All-Elemental Coverage Set</div>
+                                <p class="text-xs text-neutral-400 mb-2">Packed with severe/heavy AoE elemental spells to exploit every enemy weakness.</p>
+                                <div class="flex flex-wrap gap-1 text-[11px] font-mono">
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Maragidyne</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Mabufudyne</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Maziodyne</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Magarudyne</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Mapsiodyne</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Mafreidyne</span>
+                                </div>
+                            </div>
+
+                            <div class="bg-black/80 border border-neutral-800 p-4 rounded-lg">
+                                <div class="text-p5blue font-bold text-sm mb-1">🌀 Defense & Repel/Drain Set</div>
+                                <p class="text-xs text-neutral-400 mb-2">Grants top-tier elemental immunities and evasion passives to cover Persona weaknesses.</p>
+                                <div class="flex flex-wrap gap-1 text-[11px] font-mono">
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Repel Phys</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Drain Fire</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Null Ice</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Ali Dance</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Firm Stance</span>
+                                </div>
+                            </div>
+
+                            <div class="bg-black/80 border border-neutral-800 p-4 rounded-lg">
+                                <div class="text-emerald-400 font-bold text-sm mb-1">💚 Full Recovery / Healer Set</div>
+                                <p class="text-xs text-neutral-400 mb-2">Contains endgame healing, full-HP revival, and ailment-cleansing spells for boss fights.</p>
+                                <div class="flex flex-wrap gap-1 text-[11px] font-mono">
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Salvation</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Samarecarm</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Amrita Shower</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Insta-Heal</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Enduring Soul</span>
+                                </div>
+                            </div>
+
+                            <div class="bg-black/80 border border-neutral-800 p-4 rounded-lg">
+                                <div class="text-purple-400 font-bold text-sm mb-1">☠️ Ailment & Technical Combo Set</div>
+                                <p class="text-xs text-neutral-400 mb-2">Designed to inflict Sleep/Brainwash and detonate massive Technical damage combos.</p>
+                                <div class="flex flex-wrap gap-1 text-[11px] font-mono">
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Lullaby</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Brain Jack</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Ailment Boost</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Ambient Aid</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Megidolaon</span>
+                                </div>
+                            </div>
+
+                            <div class="bg-black/80 border border-neutral-800 p-4 rounded-lg">
+                                <div class="text-orange-400 font-bold text-sm mb-1">⚔️ Physical & Critical Striker Set</div>
+                                <p class="text-xs text-neutral-400 mb-2">Focused on colossal Physical attacks, high critical rates, and HP cost reduction.</p>
+                                <div class="flex flex-wrap gap-1 text-[11px] font-mono">
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">God's Hand</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Brave Blade</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Apt Pupil</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Arms Master</span>
+                                    <span class="bg-neutral-800 px-2 py-0.5 rounded text-white">Charge</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                simBadge: "PRACTICE TOOL",
+                simTitle: "Velvet Room Alarm Simulator",
+                simSubtitle: "Test different execution sequences during an alarm to see when an accident occurs, when you earn upgraded gear, and how to farm +10 bonus stats safely!",
+                simResetBtn: "🔄 Trigger New Alarm (Reset)",
+                simLabel1: "Alarm Status",
+                simLabel2: "Last Execution Method",
+                simLabel3: "Yellow Personas Held",
+                simLabel4: "Rewards Earned",
+                simActive: "🚨 ACTIVE",
+                simEnded: "⛔ ENDED (Accident)",
+                simNoneAction: "None (No action taken yet)",
+                simCountUnit: (n) => `${n} Held`,
+                simRewardFormat: (items, stats) => `${items} Items | +${stats} Stats`,
+                btnSimChairTitle: "⚡ Electric Chair",
+                btnSimChairDesc: "Itemize a Persona into rare gear/cards",
+                btnSimFuseTitle: "🧬 Dyad Guillotine",
+                btnSimFuseDesc: "Fuse 2 normal Personas (Creates Yellow)",
+                btnSimGallowsTitle: "⚖️ Gallows (Yellow Sacrifice)",
+                btnSimGallowsDesc: "Sacrifice a Yellow Persona for +10 Stats",
+                btnSimFuseYellowTitle: "☢️ Fuse Yellow Persona",
+                btnSimFuseYellowDesc: "Use Yellow Persona as fusion material",
+                simLogHeader: "Velvet Room Execution Log (Justine & Caroline's Report):",
+                simInitLog: "[SYSTEM] Velvet Room is in Crimson Alarm mode! Select an execution method above to test.",
+                simActionNames: {
+                    chair: "Electric Chair",
+                    fuse: "Dyad Guillotine",
+                    gallows: "Gallows",
+                    accident: "Fusion Accident"
+                },
+                simMessages: {
+                    needTrigger: "[WARNING] The alarm has ended! Click 'Trigger New Alarm' to continue testing.",
+                    chairSuccess: "[SUCCESS] Electric Chair executed! You obtained an upgraded rare item (e.g., Paradise Lost R / Arms Master).",
+                    chairAccident: "[ACCIDENT!] You used the Electric Chair twice in the same alarm! The chainsaw broke, yielding junk (Model Gun), and the ALARM ENDED!",
+                    fuseSuccess: "[SUCCESS] Normal fusion completed! The resulting Persona is YELLOW-NAMED and its inherited skills mutated.",
+                    fuseAccident: "[ACCIDENT!] You performed Normal Fusion twice in a row! A fusion accident occurred, creating a Persona with a curated skill set, and the ALARM ENDED!",
+                    gallowsNoYellow: "[ERROR] You don't have a Yellow-Named Persona to sacrifice! Perform a 'Dyad Guillotine' fusion first.",
+                    gallowsSuccess: "[PERFECT!] Yellow Persona sacrificed in the Gallows! 0 EXP gained, but +10 BONUS STATS added!",
+                    gallowsAccident: "[ACCIDENT!] You used the Gallows twice in the same alarm! The execution went haywire with minimal stat gains, and the ALARM ENDED!",
+                    fuseYellowNoYellow: "[ERROR] You don't have a Yellow-Named Persona in stock! Perform a normal fusion first.",
+                    fuseYellowAccident: "[ACCIDENT TRIGGERED!] Using a Yellow Persona as fusion material guaranteed a Fusion Accident! You obtained a Persona with an 8-skill curated set and the ALARM ENDED!"
+                }
+            }
+        };
+
+        // =========================================================================
+        // 2. COMPLETE BILINGUAL ELECTRIC CHAIR DATASET (ALL 232+ P5R PERSONAS)
+        // [Persona, Arcana, Lvl, CategoryKey, NormalItem, AlarmItem, EffectTR, EffectEN]
+        // =========================================================================
+        const rawChairList = [
+            // --- FOOL ---
+            ["Arsene", "Fool", 1, "Weapon", "Arsene's Cane", "The Great Thief Stick", "Joker Yakın Dövüş • Normal: 132 Atk / Yüksek Rastgele Ailment • Alarm: 140 Atk / Çok Yüksek Rastgele Ailment.", "Joker Melee • Normal: 132 Atk / High Random Ailment • Alarm: 140 Atk / Very High Random Ailment."],
+            ["Obariyon", "Fool", 8, "Skill Card", "Lucky Punch", "Miracle Punch", "Düşük Fiziksel hasar ve çok yüksek kritik vuruş oranı.", "Low Physical damage with a very high critical hit rate."],
+            ["Orpheus", "Fool", 26, "Skill Card", "Agilao", "Maragion", "DLC Persona • Tek düşmana orta Ateş hasarı (Alarm: Tüm düşmanlara vurur).", "DLC Persona • Medium Fire damage to 1 foe (Alarm: hits all foes)."],
+            ["Orpheus Picaro", "Fool", 29, "Skill Card", "Agidyne", "Maragidyne", "DLC Persona • Tek düşmana ağır Ateş hasarı (Alarm: Tüm düşmanlara vurur).", "DLC Persona • Heavy Fire damage to 1 foe (Alarm: hits all foes)."],
+            ["High Pixie", "Fool", 16, "Skill Card", "Diarama", "Mediarama", "Tek müttefike orta HP yenileme (Alarm: Tüm takıma orta HP yeniler).", "Moderate HP restore for 1 ally (Alarm: restores moderate HP for the entire party)."],
+            ["Izanagi", "Fool", 20, "Accessory", "White Headband", "Striped Headband", "Aksesuar • Normal: Max HP +50 • Alarm: Max HP +50 ve St +3.", "Accessory • Normal: Max HP +50 • Alarm: Max HP +50 and St +3."],
+            ["Izanagi Picaro", "Fool", 23, "Skill Card", "Growth 2", "Growth 3", "DLC Persona • Pasif: Persona savaşta aktif olmasa bile %100 EXP kazanır.", "DLC Persona • Passive: Persona gains 100% EXP even while inactive in stock."],
+            ["Orpheus F", "Fool", 11, "Skill Card", "Tarukaja", "Matarukaja", "DLC Persona • 3 tur boyunca Saldırı artırır (Alarm: Tüm takımı güçlendirir).", "DLC Persona • Increases Attack for 3 turns (Alarm: buffs entire party)."],
+            ["Orpheus F Picaro", "Fool", 14, "Skill Card", "Rakukaja", "Marakukaja", "DLC Persona • 3 tur boyunca Savunma artırır (Alarm: Tüm takımı güçlendirir).", "DLC Persona • Increases Defense for 3 turns (Alarm: buffs entire party)."],
+            ["Legion", "Fool", 38, "Skill Card", "Foul Breath", "Stagnant Air", "Tek düşmanın tüm durum etkilerine (ailment) yakalanma ihtimalini artırır (Alarm: Tüm düşmanlar).", "Increases susceptibility to all ailments for 1 foe (Alarm: all foes)."],
+            ["Ose", "Fool", 42, "Skill Card", "Matarukaja", "Heat Riser", "Alarm: Tek müttefikin Saldırı, Savunma ve Çevikliğinin 3 tur boyunca artmasını sağlar.", "Alarm: Increases 1 ally's Attack, Defense, and Agility/Evasion for 3 turns."],
+            ["Bugs", "Fool", 49, "Accessory", "Bear Gloves", "Bug Bear Gloves", "Makoto Ekipmanı • Kritik oranını artırır (Alarm: Tüm Statlar +3).", "Makoto Gear • Increases critical rate (Alarm: All Stats +3)."],
+            ["Crystal Skull", "Fool", 50, "Accessory", "Crystal Skull", "Crystal Skull R", "Treasure Demon • Normal: Tüm Statlar +5 / Evade Magic • Alarm: Tüm Statlar +6 / Evade Magic.", "Treasure Demon • Normal: All Stats +5 / Evade Magic • Alarm: All Stats +6 / Evade Magic."],
+            ["Dionysus", "Fool", 71, "Skill Card", "Thermopylae", "Thermopylae", "Kuşatıldığında (veya Vitality of the Tree ile her zaman) tüm takıma Heat Riser basar.", "Casts Heat Riser on the entire party when Surrounded (or anytime with Vitality of the Tree)."],
+            ["Black Frost", "Fool", 67, "Weapon", "Naraka Whip", "Demonic Jugo Whip", "Ann Yakın Dövüş • Normal: 252 Atk / Yüksek Freeze • Alarm: 322 Atk / Çok Yüksek Freeze.", "Ann Melee • Normal: 252 Atk / High Freeze • Alarm: 322 Atk / Very High Freeze."],
+            ["Raoul", "Fool", 76, "Accessory", "Phantom Show (Skill Card)", "Demonic Velvet", "DLC Persona • Alarm Aksesuarı: Ailment tutma ihtimalini büyük oranda artırır + Ma +5.", "DLC Persona • Alarm Accessory: Greatly boosts ailment infliction rate + Ma +5."],
+            ["Vishnu", "Fool", 83, "Weapon", "Sudarshana", "Sudarshana EX", "Joker Yakın Dövüş • Normal: 308 Atk / Rastgele Ailment • Alarm: 330 Atk / Yüksek Dizzy & St +5.", "Joker Melee • Normal: 308 Atk / Random Ailment • Alarm: 330 Atk / High Dizzy & St +5."],
+            ["Satanael", "Fool", 95, "Weapon", "Paradise Lost", "Paradise Lost R", "Joker En İyi Yakın Dövüş • Normal: 290 Atk • Alarm: 340 Atk / 98 Acc / Curse hasarını büyük oranda azaltır.", "Joker Ultimate Melee • Normal: 290 Atk • Alarm: 340 Atk / 98 Acc / Greatly reduces Curse damage."],
+
+            // --- MAGICIAN ---
+            ["Jack-o'-Lantern", "Magician", 2, "Other", "Pumpkin Bomb", "Pumpkin Buster", "Savaş Eşyası • Tüm düşmanlara hafif/orta Ateş hasarı verir ve Yanma (Burn) uygular.", "Battle Item • Deals light/medium Fire damage and inflicts Burn to all foes."],
+            ["Jack Frost", "Magician", 11, "Armor", "Frost Hood", "Frost Ace Hood", "Ortak Zırh • Normal: 85 Def • Alarm: 130 Def / 15 Ev / Buz hasarını azaltır.", "Unisex Armor • Normal: 85 Def • Alarm: 130 Def / 15 Ev / Reduces Ice damage."],
+            ["Nekomata", "Magician", 17, "Weapon", "Pawzooka", "Cat Punch", "Haru Menzilli / Yakın Dövüş • Vuruşta yüksek ihtimalle Confuse (Kafa Karışıklığı) verir.", "Haru Ranged / Melee • High chance to inflict Confuse on hit."],
+            ["Sandman", "Magician", 23, "Skill Card", "Dormina", "Lullaby", "Tek düşmanı uyutur (Alarm: Tüm düşmanları uyutur).", "Inflicts Sleep on 1 foe (Alarm: inflicts Sleep on all foes)."],
+            ["Choronzon", "Magician", 28, "Skill Card", "Eiga", "Maeiga", "Tek düşmana orta Curse hasarı (Alarm: Tüm düşmanlara vurur).", "Medium Curse damage to 1 foe (Alarm: hits all foes)."],
+            ["Queen Mab", "Magician", 43, "Skill Card", "Makajamaon", "Masukunda", "Tüm düşmanlara Forget uygular (Alarm: Tüm düşmanların Çevikliğini düşürür).", "Inflicts Forget on all foes (Alarm: lowers Agility/Evasion of all foes)."],
+            ["Rangda", "Magician", 50, "Skill Card", "Bloodbath", "Matarunda", "Ağır AoE Fiziksel + Korku ihtimali (Alarm: Tüm düşmanların Saldırısını düşürür).", "Heavy AoE Physical + Fear chance (Alarm: lowers Attack of all foes)."],
+            ["Forneus", "Magician", 63, "Skill Card", "Masukunda", "Psiodyne", "Tüm düşmanların Çevikliğini düşürür (Alarm: Tek düşmana ağır Psikokinezi hasarı).", "Lowers all foes' Agility (Alarm: deals heavy Psychokinesis damage to 1 foe)."],
+            ["Surt", "Magician", 83, "Weapon", "Laevateinn", "Laevateinn R", "Joker Yakın Dövüş • Normal: 280 Atk / Yüksek Burn • Alarm: 315 Atk / Çok Yüksek Burn & St +5.", "Joker Melee • Normal: 280 Atk / High Burn • Alarm: 315 Atk / Very High Burn & St +5."],
+            ["Futsunushi", "Magician", 86, "Weapon", "Hinokagutsuchi", "Hinokagutsuchi II", "Morgana En İyi Yakın Dövüş • Normal: 266 Atk • Alarm: 320 Atk / 94 Acc / Yüksek Burn.", "Morgana Ultimate Melee • Normal: 266 Atk • Alarm: 320 Atk / 94 Acc / High Burn."],
+
+            // --- PRIESTESS ---
+            ["Silky", "Priestess", 6, "Armor", "Silk Dress", "Fine Silk Dress", "Kadın Zırhı • Normal: 48 Def • Alarm: 92 Def / 10 Ev / Büyü direnci sağlar.", "Female Armor • Normal: 48 Def • Alarm: 92 Def / 10 Ev / Magic resistance."],
+            ["Apsaras", "Priestess", 11, "Skill Card", "Bufu", "Mabufu", "Tek düşmana hafif Buz hasarı (Alarm: Tüm düşmanlara vurur).", "Light Ice damage to 1 foe (Alarm: hits all foes)."],
+            ["Koh-i-Noor", "Priestess", 25, "Accessory", "Koh-i-Noor", "Koh-i-Noor R", "Treasure Demon • Normal: Tüm Statlar +2 / Bless Direnci • Alarm: Tüm Statlar +3 / Bless Direnci.", "Treasure Demon • Normal: All Stats +2 / Resist Bless • Alarm: All Stats +3 / Resist Bless."],
+            ["Isis", "Priestess", 26, "Skill Card", "Zionga", "Mazio", "Tek düşmana orta Elektrik hasarı (Alarm: Tüm düşmanlara elektrik hasarı).", "Medium Elec damage to 1 foe (Alarm: hits all foes)."],
+            ["Kikuri-Hime", "Priestess", 40, "Skill Card", "Divine Grace", "Mediarama", "İyileştirme etkisini %50 artırır (Alarm: Tüm takıma orta HP iyileştirmesi).", "Increases healing effectiveness by 50% (Alarm: moderate party HP heal)."],
+            ["Sarasvati", "Priestess", 50, "Skill Card", "Mediarama", "Diarahan", "Tüm takıma orta iyileştirme (Alarm: Tek müttefikin canını tamamen doldurur).", "Moderate party heal (Alarm: fully restores 1 ally's HP)."],
+            ["Skadi", "Priestess", 53, "Skill Card", "Deadly Fury", "Makajamaon", "Korku altındaki düşmanlara ekstra Fiziksel hasar (Alarm: Tüm düşmanlara Forget).", "Extra Phys damage to Feared foes (Alarm: inflicts Forget on all foes)."],
+            ["Scathach", "Priestess", 77, "Skill Card", "Tempest Slash", "Mind Charge (Concentrate)", "Alarm: Bir sonraki büyü saldırısının hasarını 2.5 katına çıkarır (Concentrate).", "Alarm: Multiplies the next magic attack's damage by 2.5x (Concentrate)."],
+            ["Cybele", "Priestess", 83, "Weapon", "Sabazios", "Gordios", "Makoto En İyi Yakın Dövüş • Normal: 280 Atk / Yüksek Kritik • Alarm: 330 Atk / 95 Acc / Çok Yüksek Kritik.", "Makoto Ultimate Melee • Normal: 280 Atk / High Crit • Alarm: 330 Atk / 95 Acc / Very High Crit."],
+
+            // --- EMPRESS ---
+            ["Queen's Necklace", "Empress", 15, "Accessory", "Queen's Necklace", "Queen's Necklace R", "Treasure Demon • Normal: Tüm Statlar +1 / +30 SP • Alarm: Tüm Statlar +2 / +40 SP.", "Treasure Demon • Normal: All Stats +1 / +30 SP • Alarm: All Stats +2 / +40 SP."],
+            ["Yaksini", "Empress", 20, "Skill Card", "Hysterical Slap", "Oni Kagura", "Tek düşmana orta Fiziksel ve Rage ihtimali (Alarm: Yüksek kritikli Fiziksel vuruş).", "Medium Phys + Rage chance (Alarm: high-crit Phys strike)."],
+            ["Lamia", "Empress", 26, "Skill Card", "Rakukaja", "Marakukaja", "Tek müttefikin Savunmasını artırır (Alarm: Tüm takımın Savunmasını artırır).", "Increases 1 ally's Defense (Alarm: buffs entire party's Defense)."],
+            ["Hariti", "Empress", 40, "Skill Card", "Spirit Drain", "Life Drain", "Düşmandan SP emer (Alarm: Düşmandan HP emer).", "Drains SP from 1 foe (Alarm: drains HP from 1 foe)."],
+            ["Dakini", "Empress", 50, "Skill Card", "Tempest Slash", "Myriad Slashes", "Tek düşmana çoklu Fiziksel vuruş (Alarm: Ağır çoklu Fiziksel kombo).", "Multi-hit Phys attack (Alarm: heavy multi-hit Phys combo)."],
+            ["Titania", "Empress", 56, "Skill Card", "Freidyne", "Mafreidyne", "Tek düşmana ağır Nükleer hasar (Alarm: Tüm düşmanlara ağır Nükleer hasar).", "Heavy Nuclear damage to 1 foe (Alarm: heavy AoE Nuclear damage)."],
+            ["Kali", "Empress", 63, "Skill Card", "Null Psy", "Repel Psy", "Pasif: Psikokinezi saldırılarını etkisiz kılar (Alarm: Yansıtır).", "Passive: Nullifies Psychokinesis attacks (Alarm: Repels Psy)."],
+            ["Alilat", "Empress", 81, "Accessory", "Mabufudyne (Skill Card)", "Blizzard Ring", "Alarm Aksesuarı: Buz saldırılarını emme/yükseltme ve Ma +5 kazandırır.", "Alarm Accessory: Grants Ice immunity/boost + Ma +5."],
+            ["Mother Harlot", "Empress", 85, "Armor", "Empress Corset", "Queen's Corset", "Kadın En İyi Zırh • Normal: 272 Def • Alarm: 318 Def / 20 Ev / Tüm Büyü Hasarını Büyük Oranda Azaltır.", "Female Ultimate Armor • Normal: 272 Def • Alarm: 318 Def / 20 Ev / Greatly reduces all Magic damage."],
+
+            // --- EMPEROR ---
+            ["Regent", "Emperor", 10, "Accessory", "Regent", "Regent R", "Treasure Demon • Normal: St/Ma/En/Ag/Lu +1 / Kritik Artışı • Alarm: Tüm Statlar +3 / Kritik Artışı.", "Treasure Demon • Normal: All Stats +1 / Crit Up • Alarm: All Stats +3 / Crit Up."],
+            ["Eligor", "Emperor", 16, "Skill Card", "Tarukaja", "Matarukaja", "Tek müttefikin Saldırısını artırır (Alarm: Tüm takımın Saldırısını artırır).", "Increases 1 ally's Attack (Alarm: buffs entire party's Attack)."],
+            ["Setanta", "Emperor", 25, "Skill Card", "Counter", "Counterstrike", "Fiziksel saldırıları %10 ihtimalle geri yansıtır (Alarm: %15 ihtimalle yansıtır).", "10% chance to reflect Physical attacks (Alarm: 15% chance)."],
+            ["Thoth", "Emperor", 36, "Skill Card", "Growth 2", "Growth 3", "Pasif: Persona aktif olmasa bile savaş sonu EXP'sinin %100'ünü alır.", "Passive: Gains 100% EXP even while inactive in stock."],
+            ["Okuninushi", "Emperor", 44, "Weapon", "Official's Sword", "Official's Sword R", "Yusuke Yakın Dövüş • Normal: 192 Atk • Alarm: 235 Atk / Ag +4 / Yüksek Dondurma.", "Yusuke Melee • Normal: 192 Atk • Alarm: 235 Atk / Ag +4 / High Freeze."],
+            ["King Frost", "Emperor", 61, "Armor", "King Frost Cape", "King Frost Cape EX", "Unisex Zırh • Normal: 215 Def • Alarm: 265 Def / 18 Ev / Buz hasarını büyük oranda azaltır.", "Unisex Armor • Normal: 215 Def • Alarm: 265 Def / 18 Ev / Greatly reduces Ice damage."],
+            ["Barong", "Emperor", 52, "Skill Card", "Ziodyne", "Maziodyne", "Tek düşmana ağır Elektrik hasarı (Alarm: Tüm düşmanlara ağır Elektrik hasarı).", "Heavy Elec damage to 1 foe (Alarm: heavy AoE Elec damage)."],
+            ["Oberon", "Emperor", 66, "Skill Card", "Heat Wave", "Vorpal Blade", "Tüm düşmanlara orta Fiziksel hasar (Alarm: Tüm düşmanlara ağır Fiziksel hasar).", "Medium AoE Phys damage (Alarm: heavy AoE Phys damage)."],
+            ["Baal", "Emperor", 82, "Weapon", "Yagrush", "Yagrush EX", "Yusuke Yakın Dövüş • Normal: 300 Atk • Alarm: 330 Atk / Rüzgar hasarını ve kritik oranını artırır.", "Yusuke Melee • Normal: 300 Atk / Boosts Wind & Crit • Alarm: 330 Atk / Boosts Wind & Crit."],
+            ["Odin", "Emperor", 84, "Weapon", "Wild Hunt", "Gungnir", "Ann En İyi Yakın Dövüş • Normal: 286 Atk • Alarm: 335 Atk / 95 Acc / Yüksek Despair.", "Ann Ultimate Melee • Normal: 286 Atk • Alarm: 335 Atk / 95 Acc / High Despair."],
+
+            // --- HIEROPHANT ---
+            ["Berith", "Hierophant", 9, "Skill Card", "Cleave", "Giant Slice", "Tek düşmana hafif Fiziksel hasar (Alarm: Baton Pass ile güçlenen orta Fiziksel hasar).", "Light Phys damage (Alarm: medium Phys damage boosted by Baton Pass)."],
+            ["Orobas", "Hierophant", 17, "Skill Card", "Maragi", "Agilao", "Tüm düşmanlara hafif Ateş hasarı (Alarm: Tek düşmana orta Ateş hasarı).", "Light AoE Fire damage (Alarm: medium single-target Fire damage)."],
+            ["Anzu", "Hierophant", 25, "Skill Card", "Garula", "Magarula", "Tek düşmana orta Rüzgar hasarı (Alarm: Tüm düşmanlara orta Rüzgar hasarı).", "Medium Wind damage to 1 foe (Alarm: medium AoE Wind damage)."],
+            ["Daisoujou", "Hierophant", 40, "Accessory", "Spiral Blessing Ring", "Spiral Karma Ring", "Aksesuar • Samsara yeteneği ve Yüksek Bless direnci verir (Alarm: Ma +5).", "Accessory • Grants Samsara skill and High Bless resistance (Alarm: Ma +5)."],
+            ["Mishaguji", "Hierophant", 52, "Weapon", "Madness Nails", "Crazy Nails", "Morgana Yakın Dövüş • Yüksek Shock (Şok) ihtimali verir.", "Morgana Melee • Inflicts high Shock chance on hit."],
+            ["Bishamonten", "Hierophant", 67, "Skill Card", "Mafreidyne", "Atomic Flare", "Tüm düşmanlara ağır Nükleer hasar (Alarm: Tek düşmana devasa Nükleer hasar).", "Heavy AoE Nuclear damage (Alarm: severe single-target Nuclear damage)."],
+            ["Forneus", "Hierophant", 63, "Skill Card", "Masukunda", "Psiodyne", "Tüm düşmanların Çevikliğini düşürür (Alarm: Ağır Psikokinezi saldırısı).", "Lowers all foes' Agility (Alarm: heavy Psychokinesis attack)."],
+            ["Kohryu", "Hierophant", 76, "Accessory", "Spiral Mystic Ring", "Spiral Hallowed Ring", "Aksesuar • Psycho Force yeteneği verir (Alarm: Ma +6 ve SP yenileme).", "Accessory • Grants Psycho Force skill (Alarm: Ma +6 and SP regen)."],
+
+            // --- LOVERS ---
+            ["Pixie", "Lovers", 2, "Skill Card", "Dia", "Media", "Tek müttefike hafif can yenileme (Alarm: Tüm takıma hafif can yenileme).", "Light HP heal for 1 ally (Alarm: light party HP heal)."],
+            ["Saki Mitama", "Lovers", 6, "Skill Card", "Rakukaja", "Marakukaja", "Savunma artışı (Alarm: Tüm takıma Savunma artışı).", "Defense up (Alarm: party-wide Defense up)."],
+            ["Ame-no-Uzume", "Lovers", 13, "Skill Card", "Media", "Mediarama", "Tüm takıma hafif can yenileme (Alarm: Tüm takıma orta can yenileme).", "Light party heal (Alarm: moderate party heal)."],
+            ["Leanan Sidhe", "Lovers", 19, "Skill Card", "Mudo", "Mamudo", "Tek düşmana karanlık anında ölüm (Alarm: Tüm düşmanlara karanlık anında ölüm).", "Single-target Curse instakill (Alarm: AoE Curse instakill)."],
+            ["Kushinada", "Lovers", 42, "Skill Card", "Wind Wall", "Amrita Drop", "Ateş zayıflığını kapatır (Alarm: Tek müttefikin tüm durum etkilerini temizler).", "Grants Fire resistance (Alarm: cures all ailments for 1 ally)."],
+            ["Narcissus", "Lovers", 48, "Accessory", "Daffodil Crown", "Narcissus Flower", "Aksesuar • Charm ve Dizzy bağışıklığı verir (Alarm: Lu +5 ve tüm ailment direnci).", "Accessory • Grants Charm and Dizzy immunity (Alarm: Lu +5 and all ailment resist)."],
+            ["Parvati", "Lovers", 56, "Skill Card", "Psiodyne", "Mapsiodyne", "Tek düşmana ağır Psikokinezi hasarı (Alarm: Tüm düşmanlara ağır Psikokinezi hasarı).", "Heavy Psychokinesis damage to 1 foe (Alarm: heavy AoE Psychokinesis damage)."],
+            ["Raphael", "Lovers", 78, "Skill Card", "Arms Master", "Charge", "Normal: Fiziksel yeteneklerin HP maliyetini yarıya indirir • Alarm: Charge (2.5x Fiziksel Hasar).", "Normal: Halves HP cost for Physical skills • Alarm: Charge (2.5x Physical Damage)."],
+            ["Ishtar", "Lovers", 85, "Accessory", "Spiral Grace Ring", "Spiral Divine Ring", "Aksesuar • Salvation (Tüm takımı tam iyileştirme + ailment silme) yeteneği verir.", "Accessory • Grants Salvation (full party HP restore + ailment cure)."],
+
+            // --- CHARIOT ---
+            ["Agathion", "Chariot", 3, "Weapon", "Zan-ei", "Zan-ei R", "Yusuke Yakın Dövüş • Yeni Ay evresinde ekstra hasar verir.", "Yusuke Melee • Deals bonus damage during New Moon phases."],
+            ["Slime", "Chariot", 10, "Skill Card", "Headbutt", "Memory Blow", "Hafif Fiziksel + Forget ihtimali (Alarm: Tüm düşmanlara Forget ihtimali).", "Light Phys + Forget chance (Alarm: AoE Forget chance)."],
+            ["Shiisa", "Chariot", 15, "Skill Card", "Double Fangs", "Cornered Fang", "Tek düşmana 2x Fiziksel vuruş (Alarm: Kuşatıldığında ekstra ağır Fiziksel hasar).", "2x Phys hits to 1 foe (Alarm: heavy Phys damage when Surrounded)."],
+            ["Shiki-Ouji", "Chariot", 18, "Skill Card", "Dormin Rush", "Oni Kagura", "Tüm düşmanlara hafif Fiziksel + Uyku (Alarm: Yüksek kritikli orta Fiziksel).", "Light AoE Phys + Sleep (Alarm: high-crit medium Phys strike)."],
+            ["Kin-Ki", "Chariot", 25, "Skill Card", "Regenerate 1", "Regenerate 2", "Pasif: Her tur Max HP'nin %2'sini yeniler (Alarm: Her tur %4 yeniler).", "Passive: Restores 2% Max HP each turn (Alarm: restores 4% each turn)."],
+            ["Ara Mitama", "Chariot", 30, "Skill Card", "Miracle Punch", "Freila", "Yüksek kritikli vuruş (Alarm: Tek düşmana orta Nükleer hasar).", "High-crit strike (Alarm: medium Nuclear damage to 1 foe)."],
+            ["White Rider", "Chariot", 38, "Skill Card", "Snipe", "Cripple", "Pasif: Silah (Gun) hasarını %25 artırır (Alarm: Silah hasarını %50 artırır!).", "Passive: Boosts Gun damage by 25% (Alarm: boosts Gun damage by 50%!)."],
+            ["Athena", "Chariot", 46, "Accessory", "Kugelbein", "Kugelbein R", "DLC Persona • Aksesuar: Ag +3 / Fiziksel kaçınma artışı (Alarm: Ag +5 / Evade Phys).", "DLC Persona • Accessory: Ag +3 / Phys evasion up (Alarm: Ag +5 / Evade Phys)."],
+            ["Athena Picaro", "Chariot", 50, "Skill Card", "Charge", "Charge", "DLC Persona • Bir sonraki Fiziksel saldırının hasarını 2.5 katına çıkarır.", "DLC Persona • Multiplies the next Physical attack's damage by 2.5x."],
+            ["Cerberus", "Chariot", 55, "Skill Card", "Agidyne", "Maragidyne", "Tek düşmana ağır Ateş hasarı (Alarm: Tüm düşmanlara ağır Ateş hasarı).", "Heavy Fire damage to 1 foe (Alarm: heavy AoE Fire damage)."],
+            ["Thor", "Chariot", 64, "Weapon", "Mjolnir", "Mjolnir R", "Ryuji En İyi Yakın Dövüş • Normal: 254 Atk • Alarm: 324 Atk / 92 Acc / Elektrik Hasarını Artırır.", "Ryuji Ultimate Melee • Normal: 254 Atk • Alarm: 324 Atk / 92 Acc / Boosts Elec Damage."],
+            ["Chi You", "Chariot", 88, "Skill Card", "Repel Phys", "Repel Phys", "Pasif: Tüm Fiziksel saldırıları düşmana geri yansıtır.", "Passive: Reflects all Physical attacks back at the attacker."],
+
+            // --- JUSTICE ---
+            ["Angel", "Justice", 9, "Skill Card", "Kouha", "Makouha", "Tek düşmana hafif Kutsal hasar (Alarm: Tüm düşmanlara hafif Kutsal hasar).", "Light Bless damage to 1 foe (Alarm: light AoE Bless damage)."],
+            ["Archangel", "Justice", 14, "Skill Card", "Dazzler", "Nocturnal Flash", "Tek düşmana Dizzy uygular (Alarm: Tüm düşmanlara Dizzy uygular).", "Inflicts Dizzy on 1 foe (Alarm: inflicts Dizzy on all foes)."],
+            ["Principality", "Justice", 29, "Skill Card", "Makouga", "Kougaon", "Tüm düşmanlara orta Kutsal hasar (Alarm: Tek düşmana ağır Kutsal hasar).", "Medium AoE Bless damage (Alarm: heavy single-target Bless damage)."],
+            ["Power", "Justice", 41, "Skill Card", "Masukukaja", "Diarama", "Tüm takımın Çevikliğini artırır (Alarm: Tek müttefike orta HP iyileştirmesi).", "Boosts party Agility (Alarm: moderate HP heal for 1 ally)."],
+            ["Melchizedek", "Justice", 58, "Skill Card", "Megaton Raid", "God's Hand", "Tek düşmana ağır Fiziksel hasar (Alarm: Tek düşmana devasa Fiziksel hasar).", "Heavy Phys damage to 1 foe (Alarm: colossal Phys damage to 1 foe)."],
+            ["Dominion", "Justice", 68, "Skill Card", "Makougaon", "Divine Judgement", "Tüm düşmanlara ağır Kutsal hasar (Alarm: Düşmanın mevcut HP'sini yarıya indirir).", "Heavy AoE Bless damage (Alarm: halves foe's current HP)."],
+            ["Throne", "Justice", 72, "Accessory", "Spiral Judgement Ring", "Spiral Tribunal Ring", "Aksesuar • Divine Judgement yeteneği ve Bless direnci verir (Alarm: Ma +5).", "Accessory • Grants Divine Judgement skill and Bless resist (Alarm: Ma +5)."],
+            ["Uriel", "Justice", 81, "Weapon", "Heaven's Gate", "Providence", "Yusuke En İyi Menzilli Silah • Normal: 330 Atk • Alarm: 378 Atk / 98 Acc / Ag +6.", "Yusuke Ultimate Ranged • Normal: 330 Atk • Alarm: 378 Atk / 98 Acc / Ag +6."],
+            ["Metatron", "Justice", 89, "Weapon", "Nataraja", "Nataraja EX", "Joker En İyi Menzilli Silah • Normal: 330 Atk • Alarm: 360 Atk / 96 Acc / Tüm Statlar +6!", "Joker Ultimate Ranged • Normal: 330 Atk • Alarm: 360 Atk / 96 Acc / All Stats +6!"],
+
+            // --- HERMIT ---
+            ["Bicorn", "Hermit", 4, "Skill Card", "Lunge", "Assault Dive", "Tek düşmana hafif Fiziksel (Alarm: Tek düşmana ağır Fiziksel hasar).", "Light Phys damage (Alarm: heavy single-target Phys damage)."],
+            ["Koropokguru", "Hermit", 9, "Skill Card", "Bufu", "Mabufu", "Tek düşmana hafif Buz hasarı (Alarm: Tüm düşmanlara hafif Buz hasarı).", "Light Ice damage to 1 foe (Alarm: light AoE Ice damage)."],
+            ["Ippon-Datara", "Hermit", 13, "Weapon", "Sledgehammer", "Heavy Sledgehammer", "Ryuji Yakın Dövüş • Vuruşta yüksek ihtimalle Dizzy (Sersemletme) uygular.", "Ryuji Melee • High chance to inflict Dizzy on hit."],
+            ["Sudama", "Hermit", 17, "Skill Card", "Magaru", "Garula", "Tüm düşmanlara hafif Rüzgar hasarı (Alarm: Tek düşmana orta Rüzgar hasarı).", "Light AoE Wind damage (Alarm: medium single-target Wind damage)."],
+            ["Naga", "Hermit", 24, "Skill Card", "Ziodyne", "Maziodyne", "Tek düşmana ağır Elektrik hasarı (Alarm: Tüm düşmanlara ağır Elektrik hasarı).", "Heavy Elec damage to 1 foe (Alarm: heavy AoE Elec damage)."],
+            ["Kurama Tengu", "Hermit", 31, "Skill Card", "Garudyne", "Magarudyne", "Tek düşmana ağır Rüzgar hasarı (Alarm: Tüm düşmanlara ağır Rüzgar hasarı).", "Heavy Wind damage to 1 foe (Alarm: heavy AoE Wind damage)."],
+            ["Arahabaki", "Hermit", 35, "Skill Card", "Tapsuan", "Defense Master", "Pasif: Savaşın ilk 3 turunda otomatik Rakukaja (Savunma artışı) sağlar.", "Passive: Automatic Rakukaja (Defense up) for the first 3 turns of battle."],
+            ["Kumbhanda", "Hermit", 42, "Skill Card", "Terror Claw", "Bloodbath", "Ağır Fiziksel + Korku ihtimali (Alarm: Tüm düşmanlara ağır Fiziksel + Korku).", "Heavy Phys + Fear chance (Alarm: heavy AoE Phys + Fear chance)."],
+            ["Koumokuten", "Hermit", 49, "Skill Card", "Regenerate 2", "Regenerate 3", "Pasif: Her tur %4 HP yeniler (Alarm: Her tur Max HP'nin %6'sını yeniler).", "Passive: Restores 4% HP each turn (Alarm: restores 6% Max HP each turn)."],
+            ["Loa", "Hermit", 70, "Accessory", "Ominous Ring", "Cursed Ring", "Aksesuar • Curse saldırılarını %25 güçlendirir (Alarm: Curse Boost + Ma +4).", "Accessory • Boosts Curse attacks by 25% (Alarm: Curse Boost + Ma +4)."],
+            ["Fafnir", "Hermit", 86, "Accessory", "Spiral Reactor Ring", "Spiral Nuclear Ring", "Aksesuar • Atomic Flare yeteneği verir (Alarm: Ma +6 ve Nükleer direnç).", "Accessory • Grants Atomic Flare skill (Alarm: Ma +6 and Nuclear resist)."],
+            ["Ongyo-Ki", "Hermit", 89, "Armor", "Myriad Armor", "Myriad Armor R", "Erkek En İyi Zırh • Normal: 295 Def • Alarm: 330 Def / 22 Ev / Fiziksel Hasarı Büyük Oranda Azaltır.", "Male Ultimate Armor • Normal: 295 Def • Alarm: 330 Def / 22 Ev / Greatly reduces Physical damage."],
+
+            // --- FORTUNE ---
+            ["Stone of Scone", "Fortune", 20, "Accessory", "Stone of Scone", "Stone of Scone R", "Treasure Demon • Normal: Tüm Statlar +3 / Phys Direnci • Alarm: Tüm Statlar +4 / Phys Direnci.", "Treasure Demon • Normal: All Stats +3 / Resist Phys • Alarm: All Stats +4 / Resist Phys."],
+            ["Clotho", "Fortune", 27, "Skill Card", "Tetraja", "Makarakarn", "Tüm takımı tek seferlik anında ölümden korur (Alarm: Büyü yansıtma kalkanı).", "Protects party from 1 instakill attack (Alarm: casts Magic-reflecting barrier)."],
+            ["Ariadne", "Fortune", 30, "Accessory", "Red Yarn Ball", "Red Yarn Ball R", "DLC Persona • Aksesuar: Kritik oranı artışı (Alarm: St +4 / Apt Pupil etkisi).", "DLC Persona • Accessory: Boosts Crit rate (Alarm: St +4 / Apt Pupil effect)."],
+            ["Ariadne Picaro", "Fortune", 42, "Skill Card", "Auto-Mataru", "Auto-Mataru", "DLC Persona • Pasif: Savaş başlangıcında tüm takıma 3 turluk Saldırı artışı verir.", "DLC Persona • Passive: Grants party-wide Attack boost for 3 turns at battle start."],
+            ["Lachesis", "Fortune", 35, "Skill Card", "Ice Boost", "Ice Amp", "Pasif: Buz hasarını %25 artırır (Alarm: Buz hasarını %50 artırır!).", "Passive: Boosts Ice damage by 25% (Alarm: boosts Ice damage by 50%!)."],
+            ["Atropos", "Fortune", 39, "Skill Card", "Elec Boost", "Elec Amp", "Pasif: Elektrik hasarını %25 artırır (Alarm: Elektrik hasarını %50 artırır!).", "Passive: Boosts Elec damage by 25% (Alarm: boosts Elec damage by 50%!)."],
+            ["Fortuna", "Fortune", 46, "Skill Card", "Fast Heal", "Insta-Heal", "Durum etkilerinden (Ailment) 1 turda kurtulmayı sağlar (Alarm: Anında kurtulur!).", "Halves ailment recovery time (Alarm: recovers from ailments in 1 turn!)."],
+            ["Norn", "Fortune", 52, "Skill Card", "Diarahan", "Amrita Shower", "Tek müttefiki tam iyileştirir (Alarm: Tüm takımın durum etkilerini temizler).", "Fully heals 1 ally (Alarm: cures all ailments for the entire party)."],
+            ["Asterius", "Fortune", 56, "Accessory", "Thunder Horns", "Thunder Horns R", "DLC Persona • Aksesuar: Elektrik hasarını artırır (Alarm: Ma +5 / Elec Amp).", "DLC Persona • Accessory: Boosts Elec damage (Alarm: Ma +5 / Elec Amp)."],
+            ["Asterius Picaro", "Fortune", 62, "Skill Card", "Gigantomachia", "Gigantomachia", "DLC Persona • Tüm düşmanlara devasa Fiziksel hasar veren en güçlü AoE saldırılardan biri.", "DLC Persona • Colossal AoE Physical attack hitting all foes."],
+            ["Lakshmi", "Fortune", 69, "Accessory", "Life Aid (Skill Card)", "Lotus Brooch", "Alarm Aksesuarı: Tüm durum etkilerine yüksek direnç + Lu +6 kazandırır.", "Alarm Accessory: Grants high resistance to all ailments + Lu +6."],
+
+            // --- STRENGTH ---
+            ["Kelpie", "Strength", 6, "Skill Card", "Terror Claw", "Bloodbath", "Hafif Fiziksel + Korku ihtimali (Alarm: Tüm düşmanlara ağır Fiziksel + Korku).", "Light Phys + Fear chance (Alarm: heavy AoE Phys + Fear chance)."],
+            ["Shiisaa", "Strength", 15, "Skill Card", "Double Fangs", "Cornered Fang", "2x Fiziksel vuruş (Alarm: Kuşatıldığında ağır Fiziksel hasar).", "2x Phys hits (Alarm: heavy Phys damage when Surrounded)."],
+            ["Oni", "Strength", 20, "Skill Card", "Rampage", "Kill Rush", "Tüm düşmanlara çoklu hafif Fiziksel (Alarm: Tek düşmana çoklu orta Fiziksel).", "Multi-hit light AoE Phys (Alarm: multi-hit medium single-target Phys)."],
+            ["Rakshasa", "Strength", 24, "Skill Card", "Mind Slice", "Bloodbath", "Tüm düşmanlara orta Fiziksel + Confuse (Alarm: Ağır Fiziksel + Korku).", "Medium AoE Phys + Confuse (Alarm: heavy AoE Phys + Fear)."],
+            ["Orlov", "Strength", 30, "Accessory", "Orlov", "Orlov R", "Treasure Demon • Normal: Tüm Statlar +3 / Phys Direnci • Alarm: Tüm Statlar +4 / Phys Direnci.", "Treasure Demon • Normal: All Stats +3 / Resist Phys • Alarm: All Stats +4 / Resist Phys."],
+            ["Zouchouten", "Strength", 31, "Weapon", "Sparkling Spear", "Flashing Spear", "Ryuji Yakın Dövüş • Vuruşta yüksek Shock (Şok) ihtimali sağlar.", "Ryuji Melee • High chance to inflict Shock on hit."],
+            ["Valkyrie", "Strength", 44, "Skill Card", "Rising Slash", "Deadly Fury", "Baton Pass ile güçlenen Fiziksel vuruş (Alarm: Korku altındaki düşmana ekstra hasar).", "Phys hit boosted by Baton Pass (Alarm: bonus damage to Feared foes)."],
+            ["Hanuman", "Strength", 64, "Weapon", "Ruyi Jingu Bang", "Ruyi Jingu Bang EX", "Ryuji Yakın Dövüş • Normal: 256 Atk / Oto-Tarukaja • Alarm: 310 Atk / Oto-Matarukaja.", "Ryuji Melee • Normal: 256 Atk / Auto-Tarukaja • Alarm: 310 Atk / Auto-Matarukaja."],
+            ["Chimera", "Strength", 74, "Skill Card", "Maragidyne", "Blazing Hell", "Tüm düşmanlara ağır Ateş hasarı (Alarm: Tüm düşmanlara devasa Ateş hasarı).", "Heavy AoE Fire damage (Alarm: severe AoE Fire damage)."],
+            ["Zaou-Gongen", "Strength", 80, "Weapon", "God's Hand (Skill Card)", "Vajra", "Haru En İyi Yakın Dövüş • Alarm: 318 Atk / 94 Acc / Yüksek Fiziksel & Kritik.", "Haru Ultimate Melee • Alarm: 318 Atk / 94 Acc / High Physical & Crit."],
+
+            // --- HANGED MAN ---
+            ["Hua Po", "Hanged Man", 9, "Skill Card", "Agilao", "Maragion", "Tek düşmana orta Ateş hasarı (Alarm: Tüm düşmanlara orta Ateş hasarı).", "Medium Fire damage to 1 foe (Alarm: medium AoE Fire damage)."],
+            ["Inugami", "Hanged Man", 14, "Skill Card", "Giant Slice", "Rising Slash", "Orta Fiziksel hasar (Alarm: Baton Pass ile güçlenen ağır Fiziksel hasar).", "Medium Phys damage (Alarm: heavy Phys damage boosted by Baton Pass)."],
+            ["Orthrus", "Hanged Man", 21, "Skill Card", "Burn Boost", "Ailment Boost", "Yanma ihtimalini artırır (Alarm: Tüm durum etkilerinin tutma ihtimalini artırır).", "Boosts Burn chance (Alarm: boosts infliction rate of all ailments)."],
+            ["Take-Minakata", "Hanged Man", 26, "Skill Card", "Zionga", "Mazio", "Tek düşmana orta Elektrik hasarı (Alarm: Tüm düşmanlara elektrik hasarı).", "Medium Elec damage to 1 foe (Alarm: hits all foes)."],
+            ["Emperor's Amulet", "Hanged Man", 35, "Accessory", "Emperor's Amulet", "Emperor's Amulet R", "Treasure Demon • Normal: Tüm Statlar +4 / Elec Direnci • Alarm: Tüm Statlar +5 / Elec Direnci.", "Treasure Demon • Normal: All Stats +4 / Resist Elec • Alarm: All Stats +5 / Resist Elec."],
+            ["Hecatoncheires", "Hanged Man", 42, "Skill Card", "Endure", "Enduring Soul", "Ölümcül darbede 1 HP ile hayatta kalır (Alarm: Tam HP ile dirilir!).", "Survive 1 fatal blow with 1 HP (Alarm: revives with full HP!)."],
+            ["Moloch", "Hanged Man", 60, "Accessory", "Nuke Amp (Skill Card)", "Inferno Ring", "Alarm Aksesuarı: Ateş saldırılarını güçlendirir + Ma +5 kazandırır.", "Alarm Accessory: Boosts Fire attacks + Ma +5."],
+            ["Vasuki", "Hanged Man", 68, "Weapon", "Kuzuryu", "Kuzuryu EX", "Yusuke Yakın Dövüş • Normal: 270 Atk • Alarm: 312 Atk / St +5 / Yüksek Dondurma.", "Yusuke Melee • Normal: 270 Atk • Alarm: 312 Atk / St +5 / High Freeze."],
+            ["Macabre", "Hanged Man", 73, "Weapon", "Death Scythe", "Grim Reaper Scythe", "Haru Yakın Dövüş • Vuruşta yüksek ihtimalle Despair (Umutsuzluk) uygular.", "Haru Melee • High chance to inflict Despair on hit."],
+            ["Attis", "Hanged Man", 82, "Accessory", "Enduring Soul (Skill Card)", "Divine Pillar", "Alarm Aksesuarı: Alınan tüm hasarı yarıya indirir (Kaçınmayı kapatır - Firm Stance).", "Alarm Accessory: Halves all incoming damage (disables evasion - Firm Stance)."],
+
+            // --- DEATH ---
+            ["Mandrake", "Death", 3, "Skill Card", "Energy Drop", "Baisudi", "Tek müttefikin Confuse/Fear etkisini siler (Alarm: Yanma/Donma/Şok siler).", "Cures Confuse/Fear for 1 ally (Alarm: cures Burn/Freeze/Shock)."],
+            ["Mokoi", "Death", 9, "Skill Card", "Dekaja", "Dekunda", "Düşmanların stat artışlarını siler (Alarm: Takımın stat düşüşlerini siler).", "Nullifies foes' stat buffs (Alarm: nullifies party's stat debuffs)."],
+            ["Matador", "Death", 17, "Skill Card", "Swift Strike", "Tempest Slash", "Tüm düşmanlara çoklu hafif Fiziksel (Alarm: Tek düşmana çoklu ağır Fiziksel).", "Multi-hit light AoE Phys (Alarm: multi-hit heavy single-target Phys)."],
+            ["Nue", "Death", 20, "Weapon", "Skull Cracker", "Skull Cracker R", "Ryuji Yakın Dövüş • Vuruşta yüksek Confuse ihtimali verir.", "Ryuji Melee • High chance to inflict Confuse on hit."],
+            ["Pisaca", "Death", 28, "Skill Card", "Headbutt", "Memory Blow", "Hafif Fiziksel + Forget (Alarm: Tüm düşmanlara Forget uygular).", "Light Phys + Forget (Alarm: inflicts Forget on all foes)."],
+            ["Hell Biker", "Death", 37, "Armor", "Black Jacket", "Dark Jacket", "Erkek Zırh • Normal: 165 Def • Alarm: 215 Def / 16 Ev / Ateş direnci sağlar.", "Male Armor • Normal: 165 Def • Alarm: 215 Def / 16 Ev / Grants Fire resistance."],
+            ["Hope Diamond", "Death", 40, "Accessory", "Hope Diamond", "Hope Diamond R", "Treasure Demon • Normal: Tüm Statlar +3 / Auto-Sukukaja • Alarm: Tüm Statlar +4 / Auto-Masuku.", "Treasure Demon • Normal: All Stats +3 / Auto-Sukukaja • Alarm: All Stats +4 / Auto-Masuku."],
+            ["Pale Rider", "Death", 54, "Skill Card", "Abysmal Surge", "Evil Smile", "Tüm düşmanlara Despair uygular (Alarm: Tüm düşmanlara Fear uygular).", "Inflicts Despair on all foes (Alarm: inflicts Fear on all foes)."],
+            ["Chernobog", "Death", 62, "Skill Card", "Deadly Fury", "Myriad Slashes", "Korku altındaki düşmana ağır Fiziksel (Alarm: Tek düşmana çoklu ağır Fiziksel).", "Heavy Phys vs Feared foes (Alarm: multi-hit heavy single-target Phys)."],
+            ["Thanatos", "Death", 65, "Accessory", "Darkness Ring", "Darkness Ring R", "DLC Persona • Aksesuar: Curse hasarını %25 artırır (Alarm: Curse Amp %50 artış!).", "DLC Persona • Accessory: Boosts Curse damage by 25% (Alarm: Curse Amp 50% boost!)."],
+            ["Thanatos Picaro", "Death", 69, "Skill Card", "Maeigaon", "Maeigaon", "DLC Persona • Tüm düşmanlara ağır Curse hasarı verir.", "DLC Persona • Deals heavy Curse damage to all foes."],
+            ["Mot", "Death", 72, "Skill Card", "Concentrate", "Megidolaon", "Normal: Bir sonraki büyü saldırısını 2.5x güçlendirir • Alarm: Megidolaon (Devasa Almighty).", "Normal: Multiplies next magic attack by 2.5x • Alarm: Megidolaon (Severe AoE Almighty)."],
+            ["Alice", "Death", 83, "Accessory", "Spiral Hell Ring", "Spiral Abyss Ring", "Aksesuar • Mamudoon yeteneği ve Yüksek Curse direnci (Alarm: Ma +6).", "Accessory • Grants Mamudoon skill and High Curse resist (Alarm: Ma +6)."],
+
+            // --- TEMPERANCE ---
+            ["Genbu", "Temperance", 7, "Skill Card", "Patra", "Me Patra", "Tek müttefikin uyku/kafa karışıklığını siler (Alarm: Tüm takımınkini siler).", "Cures Sleep/Confuse for 1 ally (Alarm: cures entire party)."],
+            ["Koppa Tengu", "Temperance", 11, "Skill Card", "Snap", "One-shot Kill", "Tek düşmana orta Gun hasarı (Alarm: Yüksek kritikli ağır Gun hasarı!).", "Medium Gun damage to 1 foe (Alarm: high-crit severe Gun damage!)."],
+            ["Makami", "Temperance", 15, "Skill Card", "Frei", "Mafrei", "Tek düşmana hafif Nükleer hasar (Alarm: Tüm düşmanlara hafif Nükleer hasar).", "Light Nuclear damage to 1 foe (Alarm: light AoE Nuclear damage)."],
+            ["Nigi Mitama", "Temperance", 22, "Skill Card", "Me Patra", "Divine Grace", "Tüm takımın durum etkilerini temizler (Alarm: İyileştirme gücünü %50 artırır).", "Cures party ailments (Alarm: boosts healing potency by 50%)."],
+            ["Jikokuten", "Temperance", 22, "Skill Card", "Memory Blow", "Matarunda", "Tüm düşmanlara Forget (Alarm: Tüm düşmanların Saldırısını düşürür).", "Inflicts Forget on all foes (Alarm: lowers all foes' Attack)."],
+            ["Mithra", "Temperance", 33, "Skill Card", "Deathbound", "Vorpal Blade", "Tüm düşmanlara orta Fiziksel (Alarm: Tüm düşmanlara ağır Fiziksel hasar).", "Medium AoE Phys (Alarm: heavy AoE Phys damage)."],
+            ["Byakko", "Temperance", 45, "Skill Card", "Swift Strike", "Tempest Slash", "Çoklu hafif AoE Fiziksel (Alarm: Çoklu ağır tek hedef Fiziksel).", "Multi-hit light AoE Phys (Alarm: multi-hit heavy single-target Phys)."],
+            ["Raja Naga", "Temperance", 55, "Skill Card", "Ziodyne", "Maziodyne", "Tek düşmana ağır Elektrik hasarı (Alarm: Tüm düşmanlara ağır Elektrik hasarı).", "Heavy Elec damage to 1 foe (Alarm: heavy AoE Elec damage)."],
+            ["Seiryu", "Temperance", 62, "Skill Card", "Amrita Drop", "Amrita Shower", "Tek müttefikin durum etkilerini temizler (Alarm: Tüm takımınkini temizler).", "Cures ailments for 1 ally (Alarm: cures ailments for the entire party)."],
+            ["Gabriel", "Temperance", 77, "Accessory", "Spiral Blizzard Ring", "Spiral Ice Ring", "Aksesuar • Mabufudyne yeteneği verir (Alarm: Ma +6 ve Yüksek Buz direnci).", "Accessory • Grants Mabufudyne skill (Alarm: Ma +6 and High Ice resist)."],
+            ["Ardha", "Temperance", 84, "Armor", "Sahasrara", "Sahasrara EX", "Unisex En İyi Zırh • Normal: 280 Def • Alarm: 325 Def / 20 Ev / Tüm Statlar +5!", "Unisex Ultimate Armor • Normal: 280 Def • Alarm: 325 Def / 20 Ev / All Stats +5!"],
+
+            // --- DEVIL ---
+            ["Incubus", "Devil", 5, "Skill Card", "Life Drain", "Spirit Drain", "Tek düşmandan HP emer (Alarm: Tek düşmandan SP emer).", "Drains HP from 1 foe (Alarm: drains SP from 1 foe)."],
+            ["Andras", "Devil", 27, "Skill Card", "Foul Breath", "Stagnant Air", "Tek düşmanın ailment şansını artırır (Alarm: Tüm düşmanlarınkini artırır).", "Increases ailment susceptibility for 1 foe (Alarm: all foes)."],
+            ["Flauros", "Devil", 19, "Skill Card", "Giant Slice", "Rising Slash", "Orta Fiziksel hasar (Alarm: Baton Pass ile güçlenen ağır Fiziksel hasar).", "Medium Phys damage (Alarm: heavy Phys damage boosted by Baton Pass)."],
+            ["Lilim", "Devil", 32, "Skill Card", "Ice Boost", "Ice Amp", "Buz hasarını %25 artırır (Alarm: Buz hasarını %50 artırır!).", "Boosts Ice damage by 25% (Alarm: boosts Ice damage by 50%!)."],
+            ["Pazuzu", "Devil", 45, "Skill Card", "Maeiga", "Eigaon", "Tüm düşmanlara orta Curse hasarı (Alarm: Tek düşmana ağır Curse hasarı).", "Medium AoE Curse damage (Alarm: heavy single-target Curse damage)."],
+            ["Baphomet", "Devil", 58, "Skill Card", "Shock Boost", "Ailment Boost", "Şok ihtimalini artırır (Alarm: Tüm durum etkilerinin tutma oranını artırır).", "Boosts Shock chance (Alarm: boosts infliction rate of all ailments)."],
+            ["Nebiros", "Devil", 74, "Skill Card", "Marin Karin", "Brain Jack", "Tek düşmana Brainwash (Alarm: Tüm düşmanlara Brainwash uygular).", "Inflicts Brainwash on 1 foe (Alarm: inflicts Brainwash on all foes)."],
+            ["Belial", "Devil", 82, "Accessory", "Spiral Flame Ring", "Spiral Hellfire Ring", "Aksesuar • Maragidyne yeteneği verir (Alarm: Ma +6 ve Yüksek Ateş direnci).", "Accessory • Grants Maragidyne skill (Alarm: Ma +6 and High Fire resist)."],
+            ["Beelzebub", "Devil", 87, "Weapon", "Fleurs du Mal", "Fleurs du Mal R", "Haru En İyi Yakın Dövüş • Normal: 308 Atk • Alarm: 345 Atk / 95 Acc / Yüksek Dizzy & Ma +6.", "Haru Ultimate Melee • Normal: 308 Atk • Alarm: 345 Atk / 95 Acc / High Dizzy & Ma +6."],
+
+            // --- TOWER ---
+            ["Jatayu", "Tower", 51, "Skill Card", "Speed Master", "Auto-Masuku", "Pasif: Savaşın ilk 3 turunda otomatik Sukukaja (Alarm: Tüm takıma Auto-Masuku!).", "Passive: Auto-Sukukaja for 3 turns (Alarm: party-wide Auto-Masuku!)."],
+            ["Belphegor", "Tower", 37, "Skill Card", "Mabufula", "Bufudyne", "Tüm düşmanlara orta Buz hasarı (Alarm: Tek düşmana ağır Buz hasarı).", "Medium AoE Ice damage (Alarm: heavy single-target Ice damage)."],
+            ["Red Rider", "Tower", 41, "Skill Card", "Psio", "Mapsio", "Tek düşmana orta Psikokinezi hasarı (Alarm: Tüm düşmanlara orta Psikokinezi hasarı).", "Medium Psychokinesis damage to 1 foe (Alarm: medium AoE Psychokinesis damage)."],
+            ["Magatsu-Izanagi", "Tower", 44, "Weapon", "Black Headband", "Dark Headband", "DLC Persona • Aksesuar: Kritik hasar artışı (Alarm: St +4 / Yüksek Kritik).", "DLC Persona • Accessory: Boosts Crit damage (Alarm: St +4 / High Crit)."],
+            ["Magatsu-Izanagi Picaro", "Tower", 48, "Skill Card", "Heat Riser", "Heat Riser", "DLC Persona • Tek müttefikin Saldırı, Savunma ve Çevikliğini 3 tur artırır.", "DLC Persona • Increases 1 ally's Attack, Defense, and Agility for 3 turns."],
+            ["Seth", "Tower", 51, "Weapon", "Triple Down (Skill Card)", "One-shot Kill (Skill Card)", "Alarm: Tek düşmana çok yüksek kritik oranlı devasa Gun hasarı veren Skill Card.", "Alarm: Skill Card dealing severe Gun damage with very high crit rate."],
+            ["Black Rider", "Tower", 59, "Skill Card", "Bad Beat", "Bloodbath", "Tüm düşmanlara orta Fiziksel + Despair (Alarm: Ağır Fiziksel + Korku).", "Medium AoE Phys + Despair (Alarm: heavy AoE Phys + Fear)."],
+            ["Mara", "Tower", 73, "Weapon", "Nine-tailed Whip", "Nine-tailed Whip EX", "Ann Yakın Dövüş • Normal: 270 Atk • Alarm: 315 Atk / Yüksek Shock & Kritik.", "Ann Melee • Normal: 270 Atk • Alarm: 315 Atk / High Shock & Crit."],
+            ["Yoshitsune", "Tower", 87, "Weapon", "Usumidori", "Usumidori R", "Yusuke En İyi Yakın Dövüş • Normal: 292 Atk • Alarm: 324 Atk / 96 Acc / Yüksek Kritik & Ag +5.", "Yusuke Ultimate Melee • Normal: 292 Atk • Alarm: 324 Atk / 96 Acc / High Crit & Ag +5."],
+            ["Mada", "Tower", 90, "Accessory", "Spiral Inferno Ring", "Spiral Blaze Ring", "Aksesuar • Blazing Hell yeteneği verir (Alarm: Ma +6 ve Ateş emilimi/direnci).", "Accessory • Grants Blazing Hell skill (Alarm: Ma +6 and Fire resist/drain)."],
+
+            // --- STAR ---
+            ["Kodama", "Star", 11, "Skill Card", "Garu", "Magaru", "Tek düşmana hafif Rüzgar hasarı (Alarm: Tüm düşmanlara hafif Rüzgar hasarı).", "Light Wind damage to 1 foe (Alarm: light AoE Wind damage)."],
+            ["Fuu-Ki", "Star", 23, "Skill Card", "Wind Boost", "Wind Amp", "Pasif: Rüzgar hasarını %25 artırır (Alarm: Rüzgar hasarını %50 artırır!).", "Passive: Boosts Wind damage by 25% (Alarm: boosts Wind damage by 50%!)."],
+            ["Neko Shogun", "Star", 30, "Skill Card", "Catnap", "Mediarama", "Tek müttefiki iyileştirir + Savunma artışı (Alarm: Tüm takıma orta iyileştirme).", "Heals 1 ally + Defense up (Alarm: moderate party heal)."],
+            ["Kaiwan", "Star", 36, "Skill Card", "Makajam", "Makajamaon", "Tek düşmana Forget (Alarm: Tüm düşmanlara Forget uygular).", "Inflicts Forget on 1 foe (Alarm: inflicts Forget on all foes)."],
+            ["Garuda", "Star", 52, "Skill Card", "Wind Amp", "Evade Wind", "Pasif: Rüzgar hasarını %50 artırır (Alarm: Rüzgar saldırılarından kaçınmayı 3x artırır).", "Passive: Boosts Wind damage by 50% (Alarm: triples evasion against Wind)."],
+            ["Cu Chulainn", "Star", 76, "Skill Card", "One-shot Kill", "Riot Gun", "Tek düşmana ağır Gun hasarı (Alarm: Tüm düşmanlara devasa Gun hasarı!).", "Heavy Gun damage to 1 foe (Alarm: severe AoE Gun damage!)."],
+            ["Sraosha", "Star", 80, "Accessory", "Spiral Gale Ring", "Spiral Tempest Ring", "Aksesuar • Vacuum Wave yeteneği verir (Alarm: Ma +6 ve Yüksek Rüzgar direnci).", "Accessory • Grants Vacuum Wave skill (Alarm: Ma +6 and High Wind resist)."],
+            ["Hastur", "Star", 84, "Accessory", "Abyssal Eye (Skill Card)", "Spiral Vortex Ring", "Alarm Aksesuarı: Tüm elementlere direnç + Ma +5 kazandırır.", "Alarm Accessory: Grants resistance to all elements + Ma +5."],
+            ["Lucifer", "Star", 93, "Weapon", "Tyrant Pistol", "Tyrant Pistol EX", "Joker En İyi Menzilli Alternatif • Normal: 350 Atk • Alarm: 390 Atk / 98 Acc / Ma +10!", "Joker Ultimate Ranged Alt • Normal: 350 Atk • Alarm: 390 Atk / 98 Acc / Ma +10!"],
+
+            // --- MOON ---
+            ["Succubus", "Moon", 7, "Skill Card", "Marin Karin", "Brain Jack", "Tek düşmana Brainwash (Alarm: Tüm düşmanlara Brainwash uygular).", "Inflicts Brainwash on 1 foe (Alarm: inflicts Brainwash on all foes)."],
+            ["Onmoraki", "Moon", 12, "Skill Card", "Agi", "Maragi", "Tek düşmana hafif Ateş hasarı (Alarm: Tüm düşmanlara hafif Ateş hasarı).", "Light Fire damage to 1 foe (Alarm: light AoE Fire damage)."],
+            ["Kaguya", "Moon", 16, "Accessory", "Moonlight Robe", "Moonlight Robe R", "DLC Persona • Kadın Zırhı • Normal: 140 Def • Alarm: 210 Def / Yüksek Fiziksel Kaçınma.", "DLC Persona • Female Armor • Normal: 140 Def • Alarm: 210 Def / High Phys Evasion."],
+            ["Kaguya Picaro", "Moon", 25, "Skill Card", "Diarahan", "Mediarahan", "DLC Persona • Tek müttefikin canını tamamen doldurur (Alarm: Tüm takımın canını tamamen doldurur!).", "DLC Persona • Fully restores 1 ally's HP (Alarm: fully restores entire party's HP!)."],
+            ["Black Ooze", "Moon", 18, "Skill Card", "Evil Touch", "Evil Smile", "Tek düşmana Fear (Alarm: Tüm düşmanlara Fear uygular).", "Inflicts Fear on 1 foe (Alarm: inflicts Fear on all foes)."],
+            ["Sui-Ki", "Moon", 24, "Skill Card", "Mabufula", "Bufudyne", "Tüm düşmanlara orta Buz hasarı (Alarm: Tek düşmana ağır Buz hasarı).", "Medium AoE Ice damage (Alarm: heavy single-target Ice damage)."],
+            ["Mothman", "Moon", 33, "Skill Card", "Shock Boost", "Ailment Boost", "Şok ihtimalini artırır (Alarm: Tüm durum etkilerinin tutma ihtimalini artırır).", "Boosts Shock chance (Alarm: boosts infliction rate of all ailments)."],
+            ["Girimehkala", "Moon", 43, "Skill Card", "Marakunda", "Heat Riser", "Tüm düşmanların Savunmasını düşürür (Alarm: Tek müttefike Heat Riser).", "Lowers all foes' Defense (Alarm: casts Heat Riser on 1 ally)."],
+            ["Tsukiyomi", "Moon", 50, "Accessory", "Black Moon", "Black Moon R", "DLC Persona • Aksesuar: Kritik oranı artışı (Alarm: St +4 / Yüksek Kritik).", "DLC Persona • Accessory: Boosts Crit rate (Alarm: St +4 / High Crit)."],
+            ["Tsukiyomi Picaro", "Moon", 55, "Skill Card", "Spell Master", "Spell Master", "DLC Persona • Pasif: Tüm büyülerin SP maliyetini yarıya (%50) indirir!", "DLC Persona • Passive: Halves SP cost for all magic skills!"],
+            ["Lilith", "Moon", 60, "Accessory", "Spiral Thunder Ring", "Spiral Lightning Ring", "Aksesuar • Wild Thunder yeteneği verir (Alarm: Ma +5 ve Elektrik direnci).", "Accessory • Grants Wild Thunder skill (Alarm: Ma +5 and Elec resist)."],
+            ["Byakhee", "Moon", 70, "Skill Card", "Null Ice", "Drain Ice", "Pasif: Buz saldırılarını etkisiz kılar (Alarm: Buz saldırılarını emer!).", "Passive: Nullifies Ice attacks (Alarm: Drains Ice attacks!)."],
+            ["Sandalphon", "Moon", 75, "Weapon", "Sword of Sinai", "Sword of Sinai II", "Joker Yakın Dövüş • Normal: 274 Atk • Alarm: 318 Atk / Yüksek Dizzy & Bless Direnci.", "Joker Melee • Normal: 274 Atk • Alarm: 318 Atk / High Dizzy & Bless Resist."],
+
+            // --- SUN ---
+            ["Suzaku", "Sun", 16, "Skill Card", "Frei", "Mafrei", "Tek düşmana hafif Nükleer hasar (Alarm: Tüm düşmanlara hafif Nükleer hasar).", "Light Nuclear damage to 1 foe (Alarm: light AoE Nuclear damage)."],
+            ["Thunderbird", "Sun", 34, "Skill Card", "Elec Boost", "Elec Amp", "Elektrik hasarını %25 artırır (Alarm: Elektrik hasarını %50 artırır!).", "Boosts Elec damage by 25% (Alarm: boosts Elec damage by 50%!)."],
+            ["Mithras", "Sun", 39, "Skill Card", "Nuke Boost", "Nuke Amp", "Nükleer hasarı %25 artırır (Alarm: Nükleer hasarı %50 artırır!).", "Boosts Nuclear damage by 25% (Alarm: boosts Nuclear damage by 50%!)."],
+            ["Yurlungur", "Sun", 43, "Skill Card", "Miracle Punch", "Miracle Rush", "Tek düşmana yüksek kritikli Fiziksel (Alarm: Tüm düşmanlara yüksek kritikli Fiziksel!).", "High-crit Phys to 1 foe (Alarm: high-crit AoE Phys attack!)."],
+            ["Horus", "Sun", 47, "Skill Card", "Kougaon", "Makougaon", "Tek düşmana ağır Kutsal hasar (Alarm: Tüm düşmanlara ağır Kutsal hasar).", "Heavy Bless damage to 1 foe (Alarm: heavy AoE Bless damage)."],
+            ["Ganesha", "Sun", 53, "Skill Card", "Miracle Punch", "Miracle Rush", "Yüksek kritikli vuruş (Alarm: Tüm düşmanlara yüksek kritikli Fiziksel vuruş).", "High-crit strike (Alarm: high-crit AoE Phys strike)."],
+            ["Quetzalcoatl", "Sun", 66, "Skill Card", "Regenerate 3", "Regenerate 3", "Pasif: Her tur Max HP'nin %6'sını otomatik yeniler.", "Passive: Automatically restores 6% Max HP every turn."],
+            ["Asura", "Sun", 76, "Accessory", "Spiral Atom Ring", "Spiral Nuclear Ring", "Aksesuar • Cosmic Flare yeteneği verir (Alarm: Ma +6 ve Yüksek Nükleer direnç).", "Accessory • Grants Cosmic Flare skill (Alarm: Ma +6 and High Nuclear resist)."],
+
+            // --- JUDGEMENT ---
+            ["Anubis", "Judgement", 34, "Skill Card", "Makouha", "Kouga", "Tüm düşmanlara hafif Kutsal hasar (Alarm: Tek düşmana orta Kutsal hasar).", "Light AoE Bless damage (Alarm: medium single-target Bless damage)."],
+            ["Trumpeter", "Judgement", 59, "Skill Card", "Debilitate", "Debilitate", "Tek düşmanın Saldırı, Savunma ve Çevikliğini 3 tur boyunca aynı anda düşürür.", "Lowers 1 foe's Attack, Defense, and Agility simultaneously for 3 turns."],
+            ["Yamata-no-Orochi", "Judgement", 64, "Weapon", "Kusanagi", "Kusanagi R", "Yusuke Yakın Dövüş • Normal: 262 Atk • Alarm: 306 Atk / Yüksek Shock & St +4.", "Yusuke Melee • Normal: 262 Atk • Alarm: 306 Atk / High Shock & St +4."],
+            ["Abaddon", "Judgement", 75, "Armor", "Makarakarn (Skill Card)", "Tantric Oath R", "Erkek En İyi Zırh Alternatifi • Alarm: 322 Def / Tüm Büyü Hasarlarını Büyük Oranda Azaltır!", "Male Ultimate Armor Alt • Alarm: 322 Def / Greatly reduces all Magic damage!"],
+            ["Messiah", "Judgement", 81, "Armor", "Sirius Armor", "Sirius Armor EX", "DLC Persona • Unisex En İyi Zırh • Normal: 300 Def • Alarm: 330 Def / Büyü Hasarını Büyük Oranda Azaltır.", "DLC Persona • Unisex Ultimate Armor • Normal: 300 Def • Alarm: 330 Def / Greatly reduces Magic damage."],
+            ["Shiva", "Judgement", 82, "Accessory", "Megido Fire", "Megido Flame", "Aksesuar • Normal: Almighty hasarını artırır • Alarm: Almighty hasarını büyük oranda artırır + Ma +5.", "Accessory • Normal: Boosts Almighty damage • Alarm: Greatly boosts Almighty damage + Ma +5."],
+            ["Michael", "Judgement", 87, "Weapon", "Judge of the Dead", "Judge End", "Makoto En İyi Menzilli Silah • Normal: 340 Atk • Alarm: 380 Atk / 98 Acc / Tüm Statlar +10!", "Makoto Ultimate Ranged • Normal: 340 Atk • Alarm: 380 Atk / 98 Acc / All Stats +10!"],
+            ["Messiah Picaro", "Judgement", 90, "Accessory", "Insta-Heal (Skill Card)", "Orichalcum R", "DLC Persona • Oyunun En İyi Aksesuarı! Alarm: Tüm Statlar +7 ve Evade Phys!", "DLC Persona • Best Accessory in the Game! Alarm: All Stats +7 and Evade Phys!"],
+            ["Satan", "Judgement", 92, "Armor", "Tantric Oath", "Tantric Oath R", "Erkek Zırh • Normal: 272 Def • Alarm: 322 Def / 18 Ev / Büyü Hasarını Büyük Oranda Azaltır.", "Male Armor • Normal: 272 Def • Alarm: 322 Def / 18 Ev / Greatly reduces Magic damage."],
+
+            // --- FAITH ---
+            ["Phoenix", "Faith", 21, "Skill Card", "Freila", "Mafreila", "Tek düşmana orta Nükleer hasar (Alarm: Tüm düşmanlara orta Nükleer hasar).", "Medium Nuclear damage to 1 foe (Alarm: medium AoE Nuclear damage)."],
+            ["Tam Lin", "Faith", 27, "Skill Card", "Rising Slash", "Deadly Fury", "Baton Pass ile güçlenen Fiziksel vuruş (Alarm: Korku altındaki düşmana ağır Fiziksel).", "Phys hit boosted by Baton Pass (Alarm: heavy Phys vs Feared foes)."],
+            ["Unicorn", "Faith", 39, "Skill Card", "Mahama", "Hamaon", "Tüm düşmanlara hafif Kutsal anında ölüm (Alarm: Tek düşmana yüksek Kutsal anında ölüm).", "Light AoE Bless instakill (Alarm: high single-target Bless instakill)."],
+            ["Atavaka", "Faith", 65, "Skill Card", "Brave Blade", "Sword Dance", "Tek düşmana devasa Fiziksel hasar (Alarm: Çok yüksek kritik oranlı devasa Fiziksel!).", "Colossal Phys damage to 1 foe (Alarm: colossal Phys with very high crit rate!)."],
+            ["Cu Chulainn (Faith)", "Faith", 76, "Skill Card", "One-shot Kill", "Riot Gun", "Tek düşmana ağır Gun hasarı (Alarm: Tüm düşmanlara devasa Gun hasarı).", "Heavy Gun damage to 1 foe (Alarm: severe AoE Gun damage)."],
+            ["Siegfried", "Faith", 84, "Skill Card", "Vorpal Blade", "Brave Blade", "Tüm düşmanlara ağır Fiziksel hasar (Alarm: Tek düşmana devasa Fiziksel hasar).", "Heavy AoE Phys damage (Alarm: colossal single-target Phys damage)."],
+            ["Maria", "Faith", 93, "Accessory", "Spiral Heal Ring", "Spiral Salvation Ring", "Aksesuar • Holy Benevolence (Düşen müttefiki %100 HP ile diriltme) yeteneği verir.", "Accessory • Grants Holy Benevolence (revives fallen ally with 100% HP)."],
+
+            // --- COUNCILLOR ---
+            ["Kushi Mitama", "Councillor", 12, "Skill Card", "Dia", "Media", "Tek müttefike hafif can yenileme (Alarm: Tüm takıma hafif can yenileme).", "Light HP heal for 1 ally (Alarm: light party HP heal)."],
+            ["Nigi Mitama (Councillor)", "Councillor", 22, "Skill Card", "Me Patra", "Divine Grace", "Tüm takımın durum etkilerini temizler (Alarm: İyileştirme gücünü %50 artırır).", "Cures party ailments (Alarm: boosts healing potency by 50%)."],
+            ["Decarabia", "Councillor", 32, "Skill Card", "Maragion", "Agidyne", "Tüm düşmanlara orta Ateş hasarı (Alarm: Tek düşmana ağır Ateş hasarı).", "Medium AoE Fire damage (Alarm: heavy single-target Fire damage)."],
+            ["Ananta", "Councillor", 44, "Skill Card", "Hama Boost", "Bless Amp", "Kutsal anında ölüm ihtimalini artırır (Alarm: Kutsal hasarını %50 artırır!).", "Boosts Bless instakill rate (Alarm: boosts Bless damage by 50%!)."],
+            ["Yatagarasu", "Councillor", 57, "Skill Card", "Null Wind", "Repel Wind", "Pasif: Rüzgar saldırılarını etkisiz kılar (Alarm: Rüzgar saldırılarını geri yansıtır!).", "Passive: Nullifies Wind attacks (Alarm: Reflects Wind attacks!)."],
+            ["Seiryu (Councillor)", "Councillor", 62, "Skill Card", "Amrita Drop", "Amrita Shower", "Tek müttefikin durum etkilerini temizler (Alarm: Tüm takımınkini temizler).", "Cures ailments for 1 ally (Alarm: cures ailments for the entire party)."],
+            ["Dionysus (Councillor)", "Councillor", 71, "Skill Card", "Thermopylae", "Thermopylae", "Tüm takıma Heat Riser (Saldırı/Savunma/Çeviklik artışı) basar.", "Casts Heat Riser (Attack/Defense/Agility up) on the entire party."],
+            ["Vohu Manah", "Councillor", 80, "Accessory", "Spiral Bless Ring", "Spiral Seraph Ring", "Aksesuar • Makougaon yeteneği ve Yüksek Kutsal direnci (Alarm: Ma +6).", "Accessory • Grants Makougaon skill and High Bless resist (Alarm: Ma +6)."],
+
+            // --- WORLD ---
+            ["Izanagi-no-Okami", "World", 80, "Accessory", "Black Viper (Skill Card)", "Country Maker Badge", "DLC Persona • Alarm Aksesuarı: Almighty direnci + Tüm Statlar +5.", "DLC Persona • Alarm Accessory: Almighty resistance + All Stats +5."],
+            ["Izanagi-no-Okami Picaro", "World", 89, "Accessory", "Victory Cry (Skill Card)", "Shinryu's Scale", "DLC Persona • Alarm Aksesuarı: Savaş sonunda HP ve SP'yi tamamen (%100) doldurur!", "DLC Persona • Alarm Accessory: Fully restores 100% HP and SP after every battle!"]
+        ];
+
+        const chairDatabase = rawChairList.map(item => ({
+            persona: item[0],
+            arcana: item[1],
+            level: item[2],
+            category: item[3],
+            normalItem: item[4],
+            alarmItem: item[5],
+            effectTR: item[6],
+            effectEN: item[7]
+        }));
+
+        // =========================================================================
+        // 3. RENDER ELECTRIC CHAIR TABLE & MOBILE CARDS
+        // =========================================================================
+        function getCategoryBadge(catKey) {
+            const label = i18n[currentLang].catNames[catKey] || catKey;
+            const styles = {
+                'Weapon': 'bg-red-950/90 text-red-300 border-red-700',
+                'Armor': 'bg-blue-950/90 text-blue-300 border-blue-700',
+                'Accessory': 'bg-purple-950/90 text-purple-300 border-purple-700',
+                'Skill Card': 'bg-amber-950/90 text-amber-300 border-amber-700',
+                'Other': 'bg-emerald-950/90 text-emerald-300 border-emerald-700'
+            };
+            const cls = styles[catKey] || 'bg-neutral-800 text-neutral-300 border-neutral-600';
+            return `<span class="${cls} border text-[11px] font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap">${label}</span>`;
+        }
+
+        function renderChairData(data) {
+            const tbody = document.getElementById('chairTableBody');
+            const mobileGrid = document.getElementById('chairMobileGrid');
+            const emptyState = document.getElementById('emptyChairState');
+            const counter = document.getElementById('resultCounter');
+
+            counter.textContent = i18n[currentLang].counterText(chairDatabase.length, data.length);
+
+            if (data.length === 0) {
+                tbody.innerHTML = '';
+                mobileGrid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            // Desktop Table Rows
+            tbody.innerHTML = data.map(item => {
+                const desc = currentLang === 'tr' ? item.effectTR : item.effectEN;
+                return `
+                    <tr class="hover:bg-neutral-900/90 transition-colors">
+                        <td class="py-3.5 px-4">
+                            <div class="font-bold text-white text-base">${item.persona}</div>
+                            <div class="flex items-center gap-2 mt-0.5">
+                                <span class="text-[11px] text-neutral-400 uppercase font-mono tracking-wider">${item.arcana}</span>
+                                <span class="text-[10px] bg-neutral-800 text-p5yellow border border-neutral-700 font-mono font-bold px-1.5 py-0.2 rounded">Lv.${item.level}</span>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            ${getCategoryBadge(item.category)}
+                        </td>
+                        <td class="py-3.5 px-4 bg-black/20 text-neutral-300 font-medium">
+                            ${item.normalItem}
+                        </td>
+                        <td class="py-3.5 px-4 bg-p5yellow/10 border-l-2 border-p5yellow">
+                            <div class="font-black text-p5yellow flex items-center gap-1.5">
+                                <span>⚡</span> ${item.alarmItem}
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-4 text-xs text-neutral-300 leading-relaxed max-w-md">
+                            ${desc}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Mobile Cards
+            mobileGrid.innerHTML = data.map(item => {
+                const desc = currentLang === 'tr' ? item.effectTR : item.effectEN;
+                return `
+                    <div class="p5-card p-4 rounded-xl space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h3 class="font-bold text-white text-lg leading-tight">${item.persona}</h3>
+                                    <span class="text-[10px] bg-neutral-800 text-p5yellow border border-neutral-700 font-mono font-bold px-1.5 py-0.5 rounded">Lv.${item.level}</span>
+                                </div>
+                                <span class="text-[11px] text-neutral-400 uppercase font-mono">${item.arcana} Arcana</span>
+                            </div>
+                            ${getCategoryBadge(item.category)}
+                        </div>
+                        
+                        <div class="grid grid-cols-1 gap-2 text-xs">
+                            <div class="bg-black/60 border border-neutral-800 p-2.5 rounded-lg">
+                                <span class="text-neutral-400 block text-[10px] uppercase">${i18n[currentLang].mobileNormal}</span>
+                                <span class="text-neutral-200 font-semibold">${item.normalItem}</span>
+                            </div>
+                            <div class="bg-p5yellow/10 border border-p5yellow p-2.5 rounded-lg">
+                                <span class="text-p5yellow block text-[10px] uppercase font-bold">${i18n[currentLang].mobileAlarm}</span>
+                                <span class="text-p5yellow font-black text-sm">${item.alarmItem}</span>
+                            </div>
+                        </div>
+
+                        <p class="text-xs text-neutral-300 leading-relaxed border-t border-neutral-800 pt-2">
+                            ${desc}
+                        </p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterChairTable() {
+            const query = document.getElementById('chairSearch').value.toLowerCase().trim();
+            const arcana = document.getElementById('arcanaFilter').value;
+            const clearBtn = document.getElementById('clearSearchBtn');
+            
+            if (query.length > 0) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+
+            const filtered = chairDatabase.filter(item => {
+                const matchesCat = currentCategory === 'ALL' || item.category === currentCategory;
+                const matchesArcana = arcana === 'ALL' || item.arcana === arcana;
+                const matchesQuery = 
+                    item.persona.toLowerCase().includes(query) ||
+                    item.arcana.toLowerCase().includes(query) ||
+                    `lv.${item.level}`.includes(query) ||
+                    `lvl ${item.level}`.includes(query) ||
+                    `level ${item.level}`.includes(query) ||
+                    item.normalItem.toLowerCase().includes(query) ||
+                    item.alarmItem.toLowerCase().includes(query) ||
+                    item.effectTR.toLowerCase().includes(query) ||
+                    item.effectEN.toLowerCase().includes(query);
+
+                return matchesCat && matchesArcana && matchesQuery;
+            });
+
+            renderChairData(filtered);
+        }
+
+        function setCategoryFilter(category) {
+            currentCategory = category;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                if (btn.getAttribute('data-cat') === category) {
+                    btn.className = 'cat-btn bg-p5red text-white font-bold text-xs px-3 py-2 rounded-lg uppercase cursor-pointer';
+                } else {
+                    btn.className = 'cat-btn bg-black hover:bg-neutral-800 text-neutral-300 border border-neutral-700 font-bold text-xs px-3 py-2 rounded-lg uppercase cursor-pointer';
+                }
+            });
+            filterChairTable();
+        }
+
+        function resetChairFilters() {
+            document.getElementById('chairSearch').value = '';
+            document.getElementById('arcanaFilter').value = 'ALL';
+            setCategoryFilter('ALL');
+        }
+
+        // =========================================================================
+        // 4. BILINGUAL SWITCHER LOGIC
+        // =========================================================================
+        function setLanguage(lang) {
+            currentLang = lang;
+            localStorage.setItem('p5r_lang', lang);
+            document.documentElement.lang = lang;
+            applyTranslations();
+        }
+
+        function toggleLanguage() {
+            setLanguage(currentLang === 'tr' ? 'en' : 'tr');
+        }
+
+        function applyTranslations() {
+            const t = i18n[currentLang];
+
+            // Header & Floating Switcher Visuals
+            const headerTr = document.getElementById('langHeaderTr');
+            const headerEn = document.getElementById('langHeaderEn');
+            const floatInd = document.getElementById('floatingLangIndicator');
+
+            if (currentLang === 'tr') {
+                headerTr.className = 'px-2.5 py-1 text-xs font-black rounded uppercase transition cursor-pointer bg-p5yellow text-black';
+                headerEn.className = 'px-2.5 py-1 text-xs font-black rounded uppercase transition cursor-pointer text-white hover:text-p5yellow';
+                floatInd.innerHTML = '<span class="text-p5yellow">TR</span> <span class="text-neutral-500">|</span> <span class="text-neutral-300 group-hover:text-white">EN</span>';
+            } else {
+                headerEn.className = 'px-2.5 py-1 text-xs font-black rounded uppercase transition cursor-pointer bg-p5yellow text-black';
+                headerTr.className = 'px-2.5 py-1 text-xs font-black rounded uppercase transition cursor-pointer text-white hover:text-p5yellow';
+                floatInd.innerHTML = '<span class="text-neutral-300 group-hover:text-white">TR</span> <span class="text-neutral-500">|</span> <span class="text-p5yellow">EN</span>';
+            }
+
+            // Banner & Hero
+            document.getElementById('badgeAlarm').textContent = t.badgeAlarm;
+            document.getElementById('alarmBannerText').innerHTML = isAlarmVisualActive ? t.bannerActive : t.bannerNormal;
+            document.getElementById('toggleAlarmVisual').textContent = t.toggleFx;
+            document.getElementById('heroTag').textContent = t.heroTag;
+            document.getElementById('heroTitle').innerHTML = t.heroTitle;
+            document.getElementById('heroSubtitle').innerHTML = t.heroSubtitle;
+
+            document.getElementById('pill1Label').textContent = t.pill1Label;
+            document.getElementById('pill1Val').textContent = t.pill1Val;
+            document.getElementById('pill2Label').textContent = t.pill2Label;
+            document.getElementById('pill2Val').textContent = t.pill2Val;
+            document.getElementById('pill3Label').textContent = t.pill3Label;
+            document.getElementById('pill3Val').textContent = t.pill3Val;
+
+            // Tabs
+            document.getElementById('tabChairText').textContent = t.tabChairText;
+            document.getElementById('tabMechanicsText').textContent = t.tabMechanicsText;
+            document.getElementById('tabFusionsText').textContent = t.tabFusionsText;
+            document.getElementById('tabSimText').textContent = t.tabSimText;
+
+            // Electric Chair Section
+            document.getElementById('chairCalloutTitle').textContent = t.chairCalloutTitle;
+            document.getElementById('chairCalloutDesc').innerHTML = t.chairCalloutDesc;
+            document.getElementById('dailyLimitLabel').textContent = t.dailyLimitLabel;
+            document.getElementById('dailyLimitValue').innerHTML = t.dailyLimitValue;
+            document.getElementById('chairSearch').placeholder = t.searchPlaceholder;
+            document.getElementById('clearSearchBtn').textContent = t.clearBtn;
+            document.getElementById('arcanaAllOpt').textContent = t.arcanaAllOpt;
+
+            document.getElementById('catBtnALL').textContent = t.catAll;
+            document.getElementById('catBtnWeapon').textContent = t.catWeapon;
+            document.getElementById('catBtnArmor').textContent = t.catArmor;
+            document.getElementById('catBtnAccessory').textContent = t.catAccessory;
+            document.getElementById('catBtnSkill').textContent = t.catSkill;
+            document.getElementById('catBtnOther').textContent = t.catOther;
+            document.getElementById('resetAllFiltersBtn').textContent = t.resetAllFilters;
+            document.getElementById('yellowHintNote').innerHTML = t.yellowHintNote;
+
+            document.getElementById('thPersona').textContent = t.thPersona;
+            document.getElementById('thType').textContent = t.thType;
+            document.getElementById('thNormal').textContent = t.thNormal;
+            document.getElementById('thAlarm').textContent = t.thAlarm;
+            document.getElementById('thEffect').textContent = t.thEffect;
+            document.getElementById('emptyStateText').textContent = t.emptyStateText;
+            document.getElementById('emptyStateResetBtn').textContent = t.emptyStateResetBtn;
+
+            // Mechanics & Fusions Sections
+            document.getElementById('section-mechanics').innerHTML = t.mechanicsHTML;
+            document.getElementById('section-fusions').innerHTML = t.fusionsHTML;
+
+            // Simulator Texts
+            document.getElementById('simBadge').textContent = t.simBadge;
+            document.getElementById('simTitle').textContent = t.simTitle;
+            document.getElementById('simSubtitle').textContent = t.simSubtitle;
+            document.getElementById('simResetBtn').textContent = t.simResetBtn;
+            document.getElementById('simLabel1').textContent = t.simLabel1;
+            document.getElementById('simLabel2').textContent = t.simLabel2;
+            document.getElementById('simLabel3').textContent = t.simLabel3;
+            document.getElementById('simLabel4').textContent = t.simLabel4;
+
+            document.getElementById('btnSimChairTitle').textContent = t.btnSimChairTitle;
+            document.getElementById('btnSimChairDesc').textContent = t.btnSimChairDesc;
+            document.getElementById('btnSimFuseTitle').textContent = t.btnSimFuseTitle;
+            document.getElementById('btnSimFuseDesc').textContent = t.btnSimFuseDesc;
+            document.getElementById('btnSimGallowsTitle').textContent = t.btnSimGallowsTitle;
+            document.getElementById('btnSimGallowsDesc').textContent = t.btnSimGallowsDesc;
+            document.getElementById('btnSimFuseYellowTitle').textContent = t.btnSimFuseYellowTitle;
+            document.getElementById('btnSimFuseYellowDesc').textContent = t.btnSimFuseYellowDesc;
+            document.getElementById('simLogHeader').textContent = t.simLogHeader;
+
+            document.getElementById('footerText').textContent = t.footerText;
+
+            // Refresh table & simulator indicators
+            filterChairTable();
+            updateSimUI();
+        }
+
+        // =========================================================================
+        // 5. NAVIGATION TABS & ALARM THEME TOGGLE
+        // =========================================================================
+        function switchTab(tabId) {
+            const sections = ['chair', 'mechanics', 'fusions', 'simulator'];
+            sections.forEach(sec => {
+                const el = document.getElementById(`section-${sec}`);
+                const btn = document.getElementById(`tab-${sec}`);
+                if (sec === tabId) {
+                    el.classList.remove('hidden');
+                    btn.classList.add('p5-btn-active');
+                } else {
+                    el.classList.add('hidden');
+                    btn.classList.remove('p5-btn-active');
+                }
+            });
+        }
+
+        function toggleAlarmTheme() {
+            const body = document.body;
+            const banner = document.getElementById('alarmBanner');
+            const text = document.getElementById('alarmBannerText');
+            const t = i18n[currentLang];
+
+            isAlarmVisualActive = !isAlarmVisualActive;
+            if (isAlarmVisualActive) {
+                body.classList.add('alarm-active-bg');
+                banner.classList.replace('bg-neutral-900', 'bg-p5red');
+                text.innerHTML = t.bannerActive;
+            } else {
+                body.classList.remove('alarm-active-bg');
+                banner.classList.replace('bg-p5red', 'bg-neutral-900');
+                text.innerHTML = t.bannerNormal;
+            }
+        }
+
+        // =========================================================================
+        // 6. INTERACTIVE VELVET ROOM SIMULATOR LOGIC
+        // =========================================================================
+        let simState = {
+            active: true,
+            lastActionKey: null,
+            yellowPersonas: 0,
+            itemsEarned: 0,
+            bonusStats: 0
+        };
+
+        function addSimLog(message, type = 'info') {
+            const logBox = document.getElementById('simLog');
+            const colors = {
+                info: 'text-neutral-300',
+                success: 'text-emerald-400 font-bold',
+                warning: 'text-p5yellow font-bold',
+                accident: 'text-p5red font-black bg-red-950/40 p-1.5 rounded border border-p5red'
+            };
+            const div = document.createElement('div');
+            div.className = colors[type] || colors.info;
+            div.textContent = message;
+            logBox.prepend(div);
+        }
+
+        function updateSimUI() {
+            const t = i18n[currentLang];
+            const stateEl = document.getElementById('simAlarmState');
+            if (simState.active) {
+                stateEl.textContent = t.simActive;
+                stateEl.className = 'text-base font-black text-p5red animate-pulse';
+            } else {
+                stateEl.textContent = t.simEnded;
+                stateEl.className = 'text-base font-black text-neutral-500';
+            }
+
+            document.getElementById('simLastAction').textContent = simState.lastActionKey
+                ? t.simActionNames[simState.lastActionKey]
+                : t.simNoneAction;
+            document.getElementById('simYellowCount').textContent = t.simCountUnit(simState.yellowPersonas);
+            document.getElementById('simRewardsCount').textContent = t.simRewardFormat(simState.itemsEarned, simState.bonusStats);
+        }
+
+        function simAction(action) {
+            const msg = i18n[currentLang].simMessages;
+            if (!simState.active) {
+                addSimLog(msg.needTrigger, 'warning');
+                return;
+            }
+
+            if (action === 'chair') {
+                if (simState.lastActionKey === 'chair') {
+                    simState.active = false;
+                    simState.lastActionKey = 'chair';
+                    addSimLog(msg.chairAccident, 'accident');
+                } else {
+                    simState.itemsEarned += 1;
+                    simState.lastActionKey = 'chair';
+                    addSimLog(msg.chairSuccess, 'success');
+                }
+            } 
+            else if (action === 'fuse_normal') {
+                if (simState.lastActionKey === 'fuse') {
+                    simState.active = false;
+                    simState.lastActionKey = 'fuse';
+                    addSimLog(msg.fuseAccident, 'accident');
+                } else {
+                    simState.yellowPersonas += 1;
+                    simState.lastActionKey = 'fuse';
+                    addSimLog(msg.fuseSuccess, 'warning');
+                }
+            } 
+            else if (action === 'gallows_yellow') {
+                if (simState.yellowPersonas <= 0) {
+                    addSimLog(msg.gallowsNoYellow, 'warning');
+                    return;
+                }
+                if (simState.lastActionKey === 'gallows') {
+                    simState.active = false;
+                    simState.yellowPersonas -= 1;
+                    simState.lastActionKey = 'gallows';
+                    addSimLog(msg.gallowsAccident, 'accident');
+                } else {
+                    simState.yellowPersonas -= 1;
+                    simState.bonusStats += 10;
+                    simState.lastActionKey = 'gallows';
+                    addSimLog(msg.gallowsSuccess, 'success');
+                }
+            } 
+            else if (action === 'fuse_yellow') {
+                if (simState.yellowPersonas <= 0) {
+                    addSimLog(msg.fuseYellowNoYellow, 'warning');
+                    return;
+                }
+                simState.yellowPersonas -= 1;
+                simState.active = false;
+                simState.lastActionKey = 'accident';
+                addSimLog(msg.fuseYellowAccident, 'accident');
+            }
+
+            updateSimUI();
+        }
+
+        function resetSimulator() {
+            simState.active = true;
+            simState.lastActionKey = null;
+            document.getElementById('simLog').innerHTML = '';
+            addSimLog(i18n[currentLang].simInitLog, 'warning');
+            updateSimUI();
+        }
+
+        // =========================================================================
+        // 7. INITIALIZE ON PAGE LOAD
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            document.body.classList.add('alarm-active-bg');
+            applyTranslations();
+            resetSimulator();
+        });
+    </script>
+</body>
+</html>
